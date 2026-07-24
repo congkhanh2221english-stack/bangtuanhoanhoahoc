@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hóa Trí Nhớ Nhanh</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--soft:#13243a;--text:#eef6ff;--muted:#9db1c7;--accent:#60a5fa;--metal:#22d3ee;--non:#fb7185;--noble:#fbbf24;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(135deg,#06101e,#0a1730 55%,#111b38);color:var(--text);min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:rgba(7,17,31,.9);backdrop-filter:blur(18px);border-bottom:1px solid #1d3656;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:20px}.sub{color:var(--muted);font-size:12px}nav button{background:transparent;color:var(--muted);border:0;padding:10px 14px;border-radius:12px;cursor:pointer}nav button.active,nav button:hover{background:#163056;color:white}
+main{max-width:1500px;margin:auto;padding:22px}.panel{background:rgba(13,27,45,.88);border:1px solid #1c385b;border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}input,select{background:#081524;border:1px solid #244463;color:white;border-radius:12px;padding:11px 13px}input{min-width:250px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:12px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:5px;overflow:auto;padding-bottom:8px}
+.el{min-height:73px;border-radius:10px;padding:5px;border:1px solid rgba(255,255,255,.15);cursor:pointer;transition:.18s;position:relative}.el:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 25px rgba(0,0,0,.3)}.el .z{font-size:10px;opacity:.8}.el .sym{font-size:22px;font-weight:900;text-align:center}.el .nm{font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kim_loai{background:linear-gradient(145deg,#0e7490,#155e75)}.phi_kim{background:linear-gradient(145deg,#be123c,#9f1239)}.khi_hiem{background:linear-gradient(145deg,#ca8a04,#a16207)}.empty{visibility:hidden}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;padding:20px;z-index:30}.modal.open{display:grid}.card{width:min(540px,100%);background:#0b1b2e;border:1px solid #315274;border-radius:22px;padding:24px}.bigSym{font-size:72px;font-weight:900;line-height:1}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.fact{background:#10253d;padding:12px;border-radius:12px}.fact b{display:block;color:#8fc5ff;font-size:12px;margin-bottom:4px}.close{float:right;background:#17304b;color:white;border:0;border-radius:10px;padding:8px 12px;cursor:pointer}
+.section{display:none}.section.active{display:block}.study-card{max-width:680px;margin:25px auto;text-align:center;padding:42px;background:linear-gradient(145deg,#10243e,#0a1728);border-radius:24px;border:1px solid #294d73;cursor:pointer}.study-card .front{font-size:76px;font-weight:900}.study-card .back{display:none;font-size:24px;line-height:1.6}.study-card.flipped .front{display:none}.study-card.flipped .back{display:block}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;background:#1d4ed8;color:white}.btn.secondary{background:#24415f}.btn.good{background:#047857}.btn.bad{background:#be123c}
+.quiz{max-width:800px;margin:auto}.progress{height:10px;background:#18304a;border-radius:99px;overflow:hidden;margin:12px 0 24px}.progress>div{height:100%;background:linear-gradient(90deg,#3b82f6,#22d3ee)}.option{display:block;width:100%;text-align:left;background:#10253d;color:white;border:1px solid #294c70;padding:14px;border-radius:12px;margin:9px 0;cursor:pointer}.option:hover{background:#173453}.option.correct{border-color:#34d399;background:#064e3b}.option.wrong{border-color:#fb7185;background:#4c0519}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat{background:#10253d;border-radius:14px;padding:15px;text-align:center}.stat strong{font-size:26px;display:block}
+.note{color:var(--muted);font-size:13px;line-height:1.5}@media(max-width:900px){header{align-items:flex-start;gap:10px;flex-direction:column}.grid{grid-template-columns:repeat(18,54px)}.stats{grid-template-columns:1fr}}
+</style>
+
+<style>
+.socratic-box{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(135deg,#142a45,#0b1c30);border:1px solid #31577e;padding:18px;border-radius:18px;margin-bottom:16px}
+.socrates-avatar{width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:grid;place-items:center;background:#1d4ed8;font-size:27px;font-weight:900;box-shadow:0 0 0 6px rgba(59,130,246,.14)}
+.feedback-card{margin:16px 0;padding:16px;border-radius:14px;background:#0e2239;border:1px solid #315272;line-height:1.6}
+.feedback-card.good{border-color:#10b981;background:#073b32}.feedback-card.bad{border-color:#fb7185;background:#3b1020}
+.follow-up{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.25);font-weight:700;color:#bfdbfe}
+.formula-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.formula-card{background:linear-gradient(145deg,#10243d,#091827);border:1px solid #284b70;border-radius:17px;padding:16px;min-height:190px}
+.formula-card span{font-size:11px;color:#7dd3fc;font-weight:800}.formula-card h3{margin:9px 0}.formula-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.formula{font-size:17px;font-weight:900;color:#fef3c7;background:#172a42;padding:10px;border-radius:10px}
+.calc-layout{display:grid;grid-template-columns:250px 1fr;gap:18px}.calc-sidebar,.calc-main{background:#0a192b;border:1px solid #244668;border-radius:18px;padding:20px}.calc-sidebar{text-align:center}
+.ring{width:130px;height:130px;margin:20px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#22d3ee 0%,#19334d 0);position:relative}
+.ring:before{content:"";position:absolute;width:96px;height:96px;border-radius:50%;background:#0a192b}.ring b{position:relative;font-size:24px}
+.problem-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}.pill{background:#173b5d;color:#a5ddff;padding:7px 11px;border-radius:99px;font-size:12px;font-weight:800}
+.answer-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.answer-row input{min-width:220px}.actions.left{justify-content:flex-start}
+@media(max-width:1100px){.formula-grid{grid-template-columns:repeat(2,1fr)}.calc-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.formula-grid{grid-template-columns:1fr}.answer-row input{min-width:100%;width:100%}}
+</style>
+
+
+<style>
+:root{
+  --bg:#f4f8ff;
+  --panel:#ffffff;
+  --soft:#eef5ff;
+  --text:#16324f;
+  --muted:#6d7f92;
+  --accent:#4f7cff;
+  --metal:#41c7d9;
+  --non:#ff7f9f;
+  --noble:#ffc857;
+  --ok:#2fc98f;
+  --bad:#ff6b7a;
+}
+*{scrollbar-color:#bfd7ff #eef5ff}
+body{
+  background:
+    radial-gradient(circle at top left,rgba(79,124,255,.15),transparent 30%),
+    radial-gradient(circle at top right,rgba(255,127,159,.14),transparent 28%),
+    linear-gradient(180deg,#f9fbff 0%,#eef5ff 100%);
+  color:var(--text);
+}
+header{
+  background:rgba(255,255,255,.92);
+  border-bottom:1px solid #dfe9f7;
+  box-shadow:0 8px 30px rgba(61,101,160,.10);
+}
+.brand{
+  color:#244d8f;
+  letter-spacing:.2px;
+}
+.sub{color:#7b8da4}
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+nav button{
+  color:#58708a;
+  background:#eef4ff;
+  border:1px solid #dce8fb;
+  font-weight:700;
+}
+nav button.active,
+nav button:hover{
+  color:#fff;
+  background:linear-gradient(135deg,#5b8cff,#7f6bff);
+  border-color:transparent;
+  box-shadow:0 8px 18px rgba(91,140,255,.24);
+}
+.panel{
+  background:rgba(255,255,255,.94);
+  border:1px solid #dce8f6;
+  box-shadow:0 18px 50px rgba(42,77,122,.10);
+}
+input,select{
+  background:#fff;
+  color:var(--text);
+  border:1px solid #cddcf0;
+  box-shadow:0 4px 14px rgba(47,82,130,.06);
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:#75a1ff;
+  box-shadow:0 0 0 4px rgba(79,124,255,.12);
+}
+.legend{color:#6c7e90}
+.el{
+  color:#15324f;
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 5px 12px rgba(50,83,128,.10);
+}
+.el:hover{
+  box-shadow:0 14px 28px rgba(49,83,130,.22);
+}
+.kim_loai{
+  background:linear-gradient(145deg,#b9f2f8,#7edce9);
+}
+.phi_kim{
+  background:linear-gradient(145deg,#ffd1dd,#ff9fba);
+}
+.khi_hiem{
+  background:linear-gradient(145deg,#ffe9a9,#ffd168);
+}
+.el .z{color:#3e5a74}
+.el .sym{color:#183b5d}
+.el .nm{color:#31516c}
+.modal{
+  background:rgba(24,51,79,.35);
+  backdrop-filter:blur(8px);
+}
+.card{
+  background:#fff;
+  color:var(--text);
+  border:1px solid #d8e5f4;
+  box-shadow:0 24px 70px rgba(36,73,120,.22);
+}
+.bigSym{color:#4f7cff}
+.fact{
+  background:linear-gradient(135deg,#f2f7ff,#eaf2ff);
+  border:1px solid #d9e6f7;
+}
+.fact b{color:#5276a8}
+.close{
+  background:#edf3ff;
+  color:#345b87;
+}
+.study-card{
+  background:
+    radial-gradient(circle at top right,rgba(255,255,255,.6),transparent 24%),
+    linear-gradient(145deg,#7f9cff,#7b6cff);
+  border:0;
+  color:#fff;
+  box-shadow:0 20px 45px rgba(90,112,220,.25);
+}
+.study-card .back{color:#fff}
+.btn{
+  background:linear-gradient(135deg,#5a88ff,#6f6cff);
+  box-shadow:0 8px 18px rgba(86,110,230,.20);
+}
+.btn:hover{transform:translateY(-1px)}
+.btn.secondary{
+  background:#eaf1ff;
+  color:#315d91;
+  box-shadow:none;
+}
+.btn.good{
+  background:linear-gradient(135deg,#36d39a,#22b883);
+}
+.btn.bad{
+  background:linear-gradient(135deg,#ff7b8c,#ff5e77);
+}
+.option{
+  background:#f8fbff;
+  color:#24425f;
+  border:1px solid #d5e3f3;
+  box-shadow:0 5px 14px rgba(55,89,136,.06);
+}
+.option:hover{
+  background:#edf4ff;
+  border-color:#9bbcff;
+}
+.option.correct{
+  background:#e7fbf3;
+  border-color:#52d4a5;
+  color:#176446;
+}
+.option.wrong{
+  background:#fff0f3;
+  border-color:#ff8ca0;
+  color:#9e2943;
+}
+.stat{
+  background:linear-gradient(145deg,#f8fbff,#eef5ff);
+  color:#24425f;
+  border:1px solid #dce8f7;
+}
+.stat strong{color:#4f7cff}
+.progress{background:#e3ecf8}
+.progress>div{
+  background:linear-gradient(90deg,#5a8cff,#50d2c2,#ffb95e);
+}
+.note{color:#6f8092}
+.socratic-box{
+  background:linear-gradient(135deg,#eef4ff,#f7f2ff);
+  border:1px solid #d8e4f7;
+}
+.socrates-avatar{
+  background:linear-gradient(135deg,#5a8cff,#8a6cff);
+  color:#fff;
+  box-shadow:0 0 0 6px rgba(91,140,255,.12);
+}
+.feedback-card{
+  background:#f6f9ff;
+  color:#2b4763;
+  border:1px solid #d8e4f2;
+}
+.feedback-card.good{
+  background:#eafbf4;
+  border-color:#72d9b2;
+  color:#1b694e;
+}
+.feedback-card.bad{
+  background:#fff1f4;
+  border-color:#ff9aac;
+  color:#8c2c43;
+}
+.follow-up{
+  color:#4c68a3;
+  border-top-color:#cfdced;
+}
+.formula-card{
+  background:linear-gradient(145deg,#ffffff,#f1f6ff);
+  border:1px solid #d8e4f4;
+  box-shadow:0 10px 24px rgba(55,89,136,.07);
+}
+.formula-card span{color:#5a7dff}
+.formula-card p{color:#6f8092}
+.formula{
+  color:#5c4e00;
+  background:linear-gradient(135deg,#fff4c8,#ffe79c);
+  border:1px solid #f5d76b;
+}
+.calc-sidebar,.calc-main{
+  background:linear-gradient(145deg,#ffffff,#f6f9ff);
+  border:1px solid #dce7f5;
+}
+.ring{
+  background:conic-gradient(#5b8cff 0%,#e2eaf5 0);
+}
+.ring:before{background:#fff}
+.pill{
+  background:#e7efff;
+  color:#496fa6;
+}
+.problem-head{color:#74869a}
+#table.panel::before,
+#flash.panel::before,
+#quiz.panel::before,
+#socrates.panel::before,
+#calc.panel::before{
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#7890aa;
+  margin-bottom:12px;
+}
+#table.panel::before{content:"Khám phá nguyên tố"}
+#flash.panel::before{content:"Ôn tập bằng thẻ nhớ"}
+#quiz.panel::before{content:"Luyện phản xạ"}
+#socrates.panel::before{content:"Rèn tư duy sâu"}
+#calc.panel::before{content:"Thực hành tính toán"}
+@media(max-width:900px){
+  header{background:#fff}
+  nav{width:100%;overflow-x:auto;padding-bottom:4px}
+  nav button{white-space:nowrap}
+}
+</style>
+
+
+<style>
+.memory-hero{
+  display:grid;
+  grid-template-columns:1.25fr .75fr;
+  gap:18px;
+  margin-bottom:20px;
+}
+.memory-banner{
+  background:linear-gradient(135deg,#6f8cff,#9d7cff 55%,#ff9fbd);
+  color:white;
+  border-radius:22px;
+  padding:26px;
+  box-shadow:0 18px 42px rgba(92,113,220,.22);
+}
+.memory-banner h2{margin:0 0 10px;font-size:30px}
+.memory-banner p{margin:0;line-height:1.7;opacity:.95}
+.memory-quick{
+  background:linear-gradient(145deg,#fff8d9,#ffefad);
+  border:1px solid #f2d66b;
+  border-radius:22px;
+  padding:22px;
+}
+.memory-quick h3{margin-top:0;color:#6c5800}
+.memory-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+}
+.memory-card{
+  background:linear-gradient(145deg,#ffffff,#f4f8ff);
+  border:1px solid #dce7f5;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 10px 24px rgba(55,89,136,.07);
+}
+.memory-card h3{margin:0 0 10px;color:#365f97}
+.memory-card h4{margin:18px 0 8px;color:#4c5f76}
+.chant{
+  background:linear-gradient(135deg,#edf3ff,#f7f2ff);
+  border:1px solid #d8e2f4;
+  border-radius:14px;
+  padding:14px;
+  font-weight:800;
+  line-height:1.65;
+  color:#3a4f74;
+}
+.symbol-line{
+  margin-top:8px;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:#5c6f88;
+  word-break:break-word;
+}
+.tip-callout{
+  background:#eafaf4;
+  border-left:5px solid #2fc98f;
+  padding:14px 16px;
+  border-radius:12px;
+  color:#245f4d;
+  line-height:1.6;
+}
+.rule-table{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.rule-box{
+  border-radius:14px;
+  padding:14px;
+  border:1px solid #dce7f5;
+}
+.rule-box.same{background:#eaf8ff}
+.rule-box.opposite{background:#fff1f5}
+.memory-list{padding-left:20px;line-height:1.75}
+.memory-list li{margin-bottom:6px}
+.speak-box{
+  background:linear-gradient(135deg,#fff1e8,#ffe5d3);
+  border:1px solid #ffcba9;
+  border-radius:14px;
+  padding:15px;
+  line-height:1.7;
+}
+.memory-mini-quiz{
+  margin-top:18px;
+  background:linear-gradient(145deg,#f8fbff,#eef4ff);
+  border:1px solid #dce7f5;
+  border-radius:18px;
+  padding:18px;
+}
+.memory-answer{
+  display:none;
+  margin-top:12px;
+  padding:12px 14px;
+  background:#eafbf4;
+  border:1px solid #75d9b5;
+  border-radius:12px;
+  color:#23644f;
+}
+@media(max-width:900px){
+  .memory-hero,.memory-grid{grid-template-columns:1fr}
+  .rule-table{grid-template-columns:1fr}
+}
+</style>
+
+
+<style>
+.trend-hero{
+  background:linear-gradient(135deg,#5b8cff,#62d3c5 55%,#ffd06b);
+  color:#fff;border-radius:22px;padding:26px;margin-bottom:18px;
+  box-shadow:0 18px 42px rgba(75,120,190,.18)
+}
+.trend-hero h2{margin:0 0 8px;font-size:30px}
+.trend-hero p{margin:0;line-height:1.7}
+.trend-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.trend-tab{border:1px solid #d7e4f4;background:#f4f8ff;color:#49657f;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer}
+.trend-tab.active{background:linear-gradient(135deg,#5b8cff,#7a6dff);color:#fff;border-color:transparent}
+.trend-panel{display:none}.trend-panel.active{display:block}
+.trend-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.trend-card{background:linear-gradient(145deg,#fff,#f4f8ff);border:1px solid #dce7f5;border-radius:20px;padding:20px;box-shadow:0 10px 24px rgba(55,89,136,.07)}
+.trend-card h3{margin-top:0;color:#365f97}
+.arrow-map{display:grid;grid-template-columns:70px 1fr;gap:16px;align-items:center;background:#eef5ff;border:1px solid #dbe7f5;border-radius:18px;padding:18px}
+.axis{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;color:#5674a2}
+.axis .big{font-size:38px;line-height:1}
+.period-row{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+.period-cell{border-radius:13px;padding:12px 6px;text-align:center;font-weight:900;background:#edf4ff;border:1px solid #d8e5f5}
+.gradient-radius .period-cell:nth-child(1){background:#b7dcff}
+.gradient-radius .period-cell:nth-child(2){background:#c6e2ff}
+.gradient-radius .period-cell:nth-child(3){background:#d3e8ff}
+.gradient-radius .period-cell:nth-child(4){background:#dfeeff}
+.gradient-radius .period-cell:nth-child(5){background:#e9f3ff}
+.gradient-radius .period-cell:nth-child(6){background:#f2f7ff}
+.gradient-radius .period-cell:nth-child(7){background:#fafcff}
+.gradient-electro .period-cell:nth-child(1){background:#fafcff}
+.gradient-electro .period-cell:nth-child(2){background:#f0f6ff}
+.gradient-electro .period-cell:nth-child(3){background:#e4efff}
+.gradient-electro .period-cell:nth-child(4){background:#d7e7ff}
+.gradient-electro .period-cell:nth-child(5){background:#c6ddff}
+.gradient-electro .period-cell:nth-child(6){background:#afd0ff}
+.gradient-electro .period-cell:nth-child(7){background:#8fbcff}
+.rule-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule-pill{border-radius:16px;padding:16px;font-weight:800;line-height:1.6}
+.rule-pill.same{background:#e8f8ff;border:1px solid #bfe8f5;color:#24627a}
+.rule-pill.opposite{background:#fff0f4;border:1px solid #ffc9d6;color:#8c3b55}
+.oxide-scale{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.oxide{border-radius:13px;padding:13px 6px;text-align:center;font-weight:800;border:1px solid rgba(0,0,0,.05)}
+.oxide:nth-child(1),.oxide:nth-child(2){background:#c8f3df}
+.oxide:nth-child(3){background:#fff1af}
+.oxide:nth-child(n+4){background:#ffd1d9}
+.trend-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.summary-box{border-radius:16px;padding:16px;background:#f7faff;border:1px solid #dce7f5}
+.summary-box b{display:block;margin-bottom:6px;color:#41638d}
+.trend-quiz{margin-top:18px;background:#f6f9ff;border:1px solid #dce7f5;border-radius:18px;padding:18px}
+.trend-answer{display:none;margin-top:12px;padding:14px;border-radius:12px}
+.trend-answer.good{display:block;background:#eafbf4;border:1px solid #75d9b5;color:#23644f}
+.trend-answer.bad{display:block;background:#fff0f3;border:1px solid #ff9aac;color:#8c2c43}
+@media(max-width:900px){
+  .trend-grid,.rule-pair{grid-template-columns:1fr}
+  .trend-summary{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .trend-summary{grid-template-columns:1fr}
+  .period-row,.oxide-scale{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+
+
+<style>
+.topic-quiz{
+  margin-top:22px;
+  background:linear-gradient(145deg,#ffffff,#f5f9ff);
+  border:1px solid #dce7f5;
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 10px 24px rgba(55,89,136,.06)
+}
+.topic-quiz-head{
+  display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px
+}
+.topic-quiz-head h3{margin:0;color:#355f96}
+.topic-stats{display:flex;gap:10px;flex-wrap:wrap}
+.topic-chip{background:#edf4ff;border:1px solid #d8e5f5;color:#4d6b91;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}
+.topic-question{font-size:21px;line-height:1.5;margin:16px 0}
+.topic-option{
+  display:block;width:100%;text-align:left;background:#fff;color:#294862;border:1px solid #d7e4f3;
+  padding:13px 14px;border-radius:12px;margin:8px 0;cursor:pointer;font-weight:700
+}
+.topic-option:hover{background:#eef5ff;border-color:#9fbeec}
+.topic-option.correct{background:#e8fbf3;border-color:#54d0a5;color:#1d6b4f}
+.topic-option.wrong{background:#fff0f3;border-color:#ff94a7;color:#8e3047}
+.topic-feedback{display:none;margin-top:14px;padding:14px;border-radius:12px;line-height:1.6}
+.topic-feedback.good{display:block;background:#eafbf4;border:1px solid #73d8b4;color:#24614f}
+.topic-feedback.bad{display:block;background:#fff0f3;border:1px solid #ff9aac;color:#8c2c43}
+.topic-progress{height:9px;background:#e5edf8;border-radius:99px;overflow:hidden;margin:12px 0}
+.topic-progress>div{height:100%;background:linear-gradient(90deg,#5b8cff,#63d3c4,#ffd16a)}
+.topic-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style>
+
+
+<style>
+.balance-hero{
+  background:linear-gradient(135deg,#4f86ff,#55d7b3 55%,#ffd166);
+  color:white;border-radius:22px;padding:26px;margin-bottom:18px;
+  box-shadow:0 18px 42px rgba(62,112,190,.18)
+}
+.balance-hero h2{margin:0 0 8px;font-size:30px}
+.balance-hero p{margin:0;line-height:1.7}
+.balance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.balance-card{
+  background:linear-gradient(145deg,#fff,#f3f8ff);border:1px solid #dce7f5;
+  border-radius:18px;padding:18px;box-shadow:0 10px 24px rgba(55,89,136,.06)
+}
+.balance-card h3{margin:0 0 10px;color:#365f97}
+.balance-formula{
+  background:linear-gradient(135deg,#eef4ff,#fff5d9);border:1px solid #dbe5f2;
+  padding:12px;border-radius:12px;font-weight:900;color:#3f5575;line-height:1.7
+}
+.balance-steps{counter-reset:step;padding:0;list-style:none}
+.balance-steps li{counter-increment:step;margin:10px 0;padding-left:42px;position:relative;line-height:1.55}
+.balance-steps li:before{
+  content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;background:#5b8cff;color:#fff;font-weight:900
+}
+.balance-tip{
+  background:#eafbf4;border-left:5px solid #2fc98f;border-radius:12px;
+  padding:14px 16px;line-height:1.65;color:#245f4d
+}
+.balance-warning{
+  background:#fff2f4;border-left:5px solid #ff7b8c;border-radius:12px;
+  padding:14px 16px;line-height:1.65;color:#8c3348
+}
+.balance-practice{
+  background:linear-gradient(145deg,#fff,#f5f9ff);border:1px solid #dce7f5;
+  border-radius:20px;padding:20px;box-shadow:0 10px 24px rgba(55,89,136,.06)
+}
+.balance-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.balance-stat{background:#edf4ff;border:1px solid #d9e6f5;border-radius:14px;padding:12px;text-align:center}
+.balance-stat b{display:block;font-size:22px;color:#4f7cff}
+.equation-box{
+  background:#122846;color:#fff;border-radius:18px;padding:24px;text-align:center;
+  font-size:25px;font-weight:900;letter-spacing:.2px;overflow:auto
+}
+.coeff-inputs{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.coeff-inputs input{width:68px;min-width:68px;text-align:center;font-size:18px;font-weight:800}
+.balance-feedback{display:none;margin:14px 0;padding:15px;border-radius:13px;line-height:1.65}
+.balance-feedback.good{display:block;background:#eafbf4;border:1px solid #72d8b3;color:#24614f}
+.balance-feedback.bad{display:block;background:#fff0f3;border:1px solid #ff9aac;color:#8c2c43}
+.balance-hint{display:none;background:#fff8dd;border:1px solid #f0d878;color:#6e5a08;padding:13px;border-radius:12px;line-height:1.6}
+.balance-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.balance-filter{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+@media(max-width:950px){.balance-grid{grid-template-columns:1fr}.balance-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.balance-stats{grid-template-columns:1fr}.equation-box{font-size:19px}.coeff-inputs input{width:58px;min-width:58px}}
+</style>
+
+</head>
+<body>
+<header>
+  <div><div class="brand">⚛️ Hóa Trí Nhớ Nhanh</div><div class="sub">Bảng tuần hoàn • Flashcard • 100 câu hỏi</div></div>
+  <nav>
+    <button class="active" data-tab="table">🧪 Bảng tuần hoàn</button>
+    <button data-tab="flash">🃏 Flashcard</button>
+    <button data-tab="quiz">🎯 Luyện 100 câu</button>
+    <button data-tab="socrates">🧠 Socrates</button>
+    <button data-tab="calc">🧮 Công thức & 100 bài tính</button>
+    <button data-tab="memory">💡 Mẹo nhớ</button>
+    <button data-tab="trends">📈 Xu hướng tính chất</button>
+    <button data-tab="balance">⚖️ Cân bằng phản ứng</button>
+  </nav>
+</header>
+<main>
+<section id="table" class="section active panel">
+  <div class="toolbar">
+    <input id="search" placeholder="Tìm theo tên, ký hiệu, số hiệu..."/>
+    <select id="filter"><option value="all">Tất cả</option><option value="kim_loai">Kim loại</option><option value="phi_kim">Phi kim</option><option value="khi_hiem">Khí hiếm</option></select>
+  </div>
+  <div class="legend"><span><i class="dot" style="background:var(--metal)"></i>Kim loại</span><span><i class="dot" style="background:var(--non)"></i>Phi kim</span><span><i class="dot" style="background:var(--noble)"></i>Khí hiếm</span></div>
+  <div id="ptable" class="grid"></div>
+  <p class="note">Mẹo nhớ nền tảng: số proton quyết định nguyên tố; số electron quyết định điện tích. Hóa trị hiển thị là các giá trị thường gặp trong chương trình phổ thông.</p>
+</section>
+
+<section id="flash" class="section panel">
+  <div class="stats"><div class="stat"><strong id="known">0</strong>Đã nhớ</div><div class="stat"><strong id="learning">0</strong>Đang học</div><div class="stat"><strong id="remain">118</strong>Còn lại</div></div>
+  <div id="flashcard" class="study-card"><div class="front" id="fcFront">H</div><div class="back" id="fcBack"></div></div>
+  <div class="actions"><button class="btn bad" id="again">Chưa nhớ</button><button class="btn secondary" id="flip">Lật thẻ</button><button class="btn good" id="remember">Đã nhớ</button></div>
+</section>
+
+<section id="quiz" class="section panel">
+  <div class="quiz">
+    <div class="stats"><div class="stat"><strong id="qnum">1/100</strong>Câu hiện tại</div><div class="stat"><strong id="score">0</strong>Điểm đúng</div><div class="stat"><strong id="streak">0</strong>Chuỗi đúng</div></div>
+    <div class="progress"><div id="bar" style="width:1%"></div></div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <p id="explain" class="note"></p>
+    <button class="btn" id="next" style="display:none">Câu tiếp theo</button>
+  </div>
+</section>
+
+<section id="socrates" class="section panel">
+  <div class="quiz">
+    <div class="stats">
+      <div class="stat"><strong id="snum">1/12</strong>Câu Socrates</div>
+      <div class="stat"><strong id="sscore">0</strong>Điểm đúng</div>
+      <div class="stat"><strong id="slevel">Khởi động</strong>Mức tư duy</div>
+    </div>
+    <div class="progress"><div id="sbar" style="width:8%"></div></div>
+    <div class="socratic-box">
+      <div class="socrates-avatar">Σ</div>
+      <div><div class="note">Thầy Socrates hỏi</div><h2 id="squestion"></h2></div>
+    </div>
+    <div id="soptions"></div>
+    <div id="sfeedback" class="feedback-card" style="display:none"></div>
+    <button class="btn" id="snext" style="display:none">Câu chất vấn tiếp theo</button>
+  </div>
+</section>
+
+<section id="calc" class="section panel">
+  <div class="formula-grid">
+    <article class="formula-card"><span>01</span><h3>Nguyên tử khối</h3><div class="formula">Aᵣ</div><p>Khối lượng tương đối của một nguyên tử, tra trong bảng tuần hoàn.</p></article>
+    <article class="formula-card"><span>02</span><h3>Phân tử khối</h3><div class="formula">Mᵣ = Σ(Aᵣ × chỉ số)</div><p>Cộng nguyên tử khối của mọi nguyên tử trong công thức.</p></article>
+    <article class="formula-card"><span>03</span><h3>Khối lượng chất</h3><div class="formula">m = n × M</div><p>m tính bằng gam; n là số mol; M là khối lượng mol.</p></article>
+    <article class="formula-card"><span>04</span><h3>Số mol</h3><div class="formula">n = m / M</div><p>Dùng khi biết khối lượng và khối lượng mol.</p></article>
+    <article class="formula-card"><span>05</span><h3>Số hạt / nguyên tử</h3><div class="formula">N = n × 6,022×10²³</div><p>Muốn tìm tổng số nguyên tử, nhân thêm tổng chỉ số nguyên tử trong một phân tử.</p></article>
+  </div>
+  <div class="calc-layout">
+    <aside class="calc-sidebar">
+      <h3>Tiến độ thực hành</h3>
+      <div class="ring" id="cring"><b id="cpercent">0%</b></div>
+      <p class="note"><span id="canswered">0</span>/100 bài đã làm</p>
+      <button class="btn secondary" id="creset">Làm lại từ đầu</button>
+    </aside>
+    <div class="calc-main">
+      <div class="toolbar">
+        <select id="ctype"><option value="all">Tất cả dạng bài</option><option>Nguyên tử khối</option><option>So sánh nguyên tử khối</option><option>Phân tử khối</option><option>Khối lượng chất</option><option>Số mol</option><option>Số nguyên tử</option></select>
+        <button class="btn secondary" id="crandom">Bài ngẫu nhiên</button>
+      </div>
+      <div class="problem-head"><span class="pill" id="ctag"></span><strong id="cnum">Bài 1/100</strong></div>
+      <h2 id="cquestion"></h2>
+      <div class="answer-row"><input id="canswer" type="number" step="any" placeholder="Nhập đáp án số"/><span id="cunit"></span><button class="btn" id="ccheck">Kiểm tra</button></div>
+      <div id="cfeedback" class="feedback-card" style="display:none"></div>
+      <div class="actions left"><button class="btn secondary" id="cprev">← Bài trước</button><button class="btn" id="cnext">Bài tiếp →</button></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="memory" class="section panel">
+  <div class="memory-hero">
+    <div class="memory-banner">
+      <h2>💡 Bộ mẹo nhớ Bảng tuần hoàn</h2>
+      <p>Không học thuộc rời rạc. Hãy gắn số hiệu nguyên tử, ký hiệu, nhóm và quy luật biến đổi thành câu thần chú, hình ảnh và phản xạ nhanh.</p>
+    </div>
+    <div class="memory-quick">
+      <h3>Phản xạ vàng</h3>
+      <p><b>Proton quyết định nguyên tố.</b></p>
+      <p><b>Electron quyết định điện tích.</b></p>
+      <p><b>Z tăng dần từ trái sang phải.</b></p>
+    </div>
+  </div>
+
+  <div class="memory-grid">
+    <article class="memory-card">
+      <h3>1. “Bộ ba quyền lực” của 20 nguyên tố đầu tiên</h3>
+      <p>Trong Hóa 10, 20 nguyên tố đầu tiên là nền tảng để viết cấu hình electron và xác định vị trí trong bảng tuần hoàn.</p>
+
+      <h4>Z = 1 → 10</h4>
+      <div class="chant">Học He-ly Bê Bà Cằn Nhằn Ông Fải Né</div>
+      <div class="symbol-line">H – He – Li – Be – B – C – N – O – F – Ne</div>
+
+      <h4>Z = 11 → 20</h4>
+      <div class="chant">Nang Mang Al-si Pháp Sang Clo Anh Không Cả</div>
+      <div class="symbol-line">Na – Mg – Al – Si – P – S – Cl – Ar – K – Ca</div>
+
+      <div class="tip-callout">
+        <b>Mẹo phản xạ:</b> Gặp P, nhẩm câu 2: Nang (11), Mang (12), Al-si (13–14), Pháp (15) → suy ra ngay Z(P) = 15.
+        Từ đó viết cấu hình electron: 1s² 2s² 2p⁶ 3s² 3p³.
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <h3>2. Các nhóm A trọng tâm bằng thơ vui</h3>
+      <ul class="memory-list">
+        <li><b>Nhóm IA:</b> Li Na Không Rời Cậu Frăng<br><span class="symbol-line">Li, Na, K, Rb, Cs, Fr</span></li>
+        <li><b>Nhóm IIA:</b> Bé Mang Cá Sang Bà Rán<br><span class="symbol-line">Be, Mg, Ca, Sr, Ba, Ra</span></li>
+        <li><b>Nhóm VIIA:</b> Fải Chi Bé Yêu Anh<br><span class="symbol-line">F, Cl, Br, I, At</span></li>
+        <li><b>Nhóm VIIIA:</b> Hé Nhìn Anh Không Xót Ruột<br><span class="symbol-line">He, Ne, Ar, Kr, Xe, Rn</span></li>
+      </ul>
+      <div class="tip-callout">
+        Nhóm VIIA và VIIIA rất hay xuất hiện trong câu hỏi so sánh tính phi kim, độ âm điện và tính bền electron.
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <h3>3. Quy luật biến đổi: tưởng tượng chiếc phễu</h3>
+      <p><b>Bán kính nguyên tử R:</b></p>
+      <ul class="memory-list">
+        <li>Từ trên xuống dưới trong một nhóm: <b>R tăng</b> vì có thêm lớp electron.</li>
+        <li>Từ trái sang phải trong một chu kỳ: <b>R giảm</b> vì lực hút hạt nhân tăng.</li>
+      </ul>
+
+      <div class="rule-table">
+        <div class="rule-box same">
+          <b>Đi cùng R</b>
+          <p>Tính kim loại, tính base.</p>
+          <p>R tăng → kim loại tăng → base tăng.</p>
+        </div>
+        <div class="rule-box opposite">
+          <b>Ngược với R</b>
+          <p>Độ âm điện, tính phi kim, tính acid.</p>
+          <p>R tăng → các đại lượng này giảm.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="memory-card">
+      <h3>4. Làm chủ danh pháp tiếng Anh (IUPAC)</h3>
+      <div class="speak-box">
+        Đừng chỉ nhìn ký hiệu. Hãy đọc to khi viết phương trình:
+        <br><b>Sodium (Na) + Chlorine (Cl)</b>
+        <br>Thay vì chỉ đọc “Natri cộng Clo”.
+      </div>
+      <p>Việc phối hợp mắt – miệng – tai giúp liên kết tên tiếng Anh với ký hiệu hóa học chắc hơn.</p>
+      <ul class="memory-list">
+        <li>Na → Sodium</li>
+        <li>Mg → Magnesium</li>
+        <li>Cl → Chlorine</li>
+        <li>Fe → Iron</li>
+        <li>Cu → Copper</li>
+      </ul>
+    </article>
+  </div>
+
+  
+<div class="topic-quiz" id="memoryQuiz">
+  <div class="topic-quiz-head">
+    <h3>🧠 50 câu tư duy — Mẹo nhớ</h3>
+    <div class="topic-stats">
+      <span class="topic-chip" id="mqNum">1/50</span>
+      <span class="topic-chip">Đúng: <b id="mqScore">0</b></span>
+      <span class="topic-chip">Chuỗi: <b id="mqStreak">0</b></span>
+    </div>
+  </div>
+  <div class="topic-progress"><div id="mqBar" style="width:2%"></div></div>
+  <div class="topic-question" id="mqQuestion"></div>
+  <div id="mqOptions"></div>
+  <div id="mqFeedback" class="topic-feedback"></div>
+  <div class="topic-controls">
+    <button class="btn" id="mqNext" style="display:none">Câu tiếp theo</button>
+    <button class="btn secondary" id="mqReset">Làm lại 50 câu</button>
+  </div>
+</div>
+
+<div class="memory-mini-quiz">
+    <h3>🧠 Kiểm tra phản xạ nhanh</h3>
+    <p id="memoryQuestion"><b>P có số hiệu nguyên tử bao nhiêu?</b></p>
+    <div class="actions left">
+      <button class="btn secondary memory-choice" data-answer="14">14</button>
+      <button class="btn secondary memory-choice" data-answer="15">15</button>
+      <button class="btn secondary memory-choice" data-answer="16">16</button>
+    </div>
+    <div id="memoryAnswer" class="memory-answer"></div>
+  </div>
+</section>
+
+
+<section id="trends" class="section panel">
+  <div class="trend-hero">
+    <h2>📈 Xu hướng biến đổi tính chất</h2>
+    <p>Hãy nhìn hướng mũi tên thay vì học từng câu rời rạc: bán kính, độ âm điện, tính kim loại – phi kim và tính acid – base đều liên hệ với nhau.</p>
+  </div>
+
+  <div class="trend-tabs">
+    <button class="trend-tab active" data-trend="radius">Bán kính nguyên tử</button>
+    <button class="trend-tab" data-trend="electro">Độ âm điện</button>
+    <button class="trend-tab" data-trend="metal">Kim loại / Phi kim</button>
+    <button class="trend-tab" data-trend="acidbase">Oxide / Hydroxide</button>
+    <button class="trend-tab" data-trend="summary">Tóm tắt nhanh</button>
+  </div>
+
+  <div id="trend-radius" class="trend-panel active">
+    <div class="trend-grid">
+      <article class="trend-card">
+        <h3>Bán kính nguyên tử R</h3>
+        <div class="arrow-map">
+          <div class="axis"><span class="big">↓</span><span>Tăng</span></div>
+          <div>
+            <p><b>Trong một nhóm:</b> đi từ trên xuống dưới, số lớp electron tăng → R tăng.</p>
+            <p><b>Trong một chu kỳ:</b> đi từ trái sang phải, lực hút hạt nhân hiệu dụng tăng → R giảm.</p>
+          </div>
+        </div>
+      </article>
+      <article class="trend-card">
+        <h3>Ví dụ chu kỳ 3</h3>
+        <div class="period-row gradient-radius">
+          <div class="period-cell">Na</div><div class="period-cell">Mg</div><div class="period-cell">Al</div>
+          <div class="period-cell">Si</div><div class="period-cell">P</div><div class="period-cell">S</div><div class="period-cell">Cl</div>
+        </div>
+        <p><b>Xu hướng:</b> Na có bán kính lớn nhất, Cl nhỏ nhất trong dãy trên.</p>
+      </article>
+    </div>
+  </div>
+
+  <div id="trend-electro" class="trend-panel">
+    <div class="trend-grid">
+      <article class="trend-card">
+        <h3>Độ âm điện</h3>
+        <div class="arrow-map">
+          <div class="axis"><span class="big">↑</span><span>Tăng</span><span class="big">→</span></div>
+          <div>
+            <p><b>Trong một nhóm:</b> đi lên trên thì độ âm điện tăng.</p>
+            <p><b>Trong một chu kỳ:</b> đi sang phải thì độ âm điện tăng.</p>
+            <p><b>Flo (F)</b> có độ âm điện lớn nhất.</p>
+          </div>
+        </div>
+      </article>
+      <article class="trend-card">
+        <h3>Ví dụ chu kỳ 3</h3>
+        <div class="period-row gradient-electro">
+          <div class="period-cell">Na</div><div class="period-cell">Mg</div><div class="period-cell">Al</div>
+          <div class="period-cell">Si</div><div class="period-cell">P</div><div class="period-cell">S</div><div class="period-cell">Cl</div>
+        </div>
+        <p>Độ âm điện tăng dần từ Na → Cl.</p>
+      </article>
+    </div>
+  </div>
+
+  <div id="trend-metal" class="trend-panel">
+    <div class="trend-grid">
+      <article class="trend-card">
+        <h3>Tính kim loại</h3>
+        <p>Trong một nhóm: <b>tăng từ trên xuống dưới</b>.</p>
+        <p>Trong một chu kỳ: <b>giảm từ trái sang phải</b>.</p>
+        <div class="rule-pill same">Tính kim loại đi cùng xu hướng với bán kính nguyên tử.</div>
+      </article>
+      <article class="trend-card">
+        <h3>Tính phi kim</h3>
+        <p>Trong một nhóm: <b>tăng từ dưới lên trên</b>.</p>
+        <p>Trong một chu kỳ: <b>tăng từ trái sang phải</b>.</p>
+        <div class="rule-pill opposite">Tính phi kim đi ngược xu hướng với bán kính nguyên tử.</div>
+      </article>
+    </div>
+  </div>
+
+  <div id="trend-acidbase" class="trend-panel">
+    <div class="trend-card">
+      <h3>Oxide và hydroxide trong một chu kỳ</h3>
+      <p>Từ trái sang phải: tính base giảm dần, tính acid tăng dần; vùng giữa thường xuất hiện tính lưỡng tính.</p>
+      <div class="oxide-scale">
+        <div class="oxide">Na₂O<br>Base mạnh</div>
+        <div class="oxide">MgO<br>Base</div>
+        <div class="oxide">Al₂O₃<br>Lưỡng tính</div>
+        <div class="oxide">SiO₂<br>Acid yếu</div>
+        <div class="oxide">P₂O₅<br>Acid</div>
+        <div class="oxide">SO₃<br>Acid mạnh</div>
+        <div class="oxide">Cl₂O₇<br>Acid rất mạnh</div>
+      </div>
+      <div class="oxide-scale">
+        <div class="oxide">NaOH</div>
+        <div class="oxide">Mg(OH)₂</div>
+        <div class="oxide">Al(OH)₃<br>Lưỡng tính</div>
+        <div class="oxide">H₂SiO₃</div>
+        <div class="oxide">H₃PO₄</div>
+        <div class="oxide">H₂SO₄</div>
+        <div class="oxide">HClO₄</div>
+      </div>
+      <p><b>Trong một nhóm:</b> với các oxide/hydroxide kim loại cùng nhóm, đi xuống dưới tính base thường tăng do tính kim loại tăng.</p>
+    </div>
+  </div>
+
+  <div id="trend-summary" class="trend-panel">
+    <div class="trend-summary">
+      <div class="summary-box"><b>Bán kính R</b>↓ tăng<br>→ giảm</div>
+      <div class="summary-box"><b>Độ âm điện</b>↑ tăng<br>→ tăng</div>
+      <div class="summary-box"><b>Tính kim loại</b>↓ tăng<br>← tăng</div>
+      <div class="summary-box"><b>Tính phi kim</b>↑ tăng<br>→ tăng</div>
+    </div>
+    <div class="rule-pair" style="margin-top:14px">
+      <div class="rule-pill same"><b>Đi cùng R:</b><br>Tính kim loại, tính base.</div>
+      <div class="rule-pill opposite"><b>Ngược với R:</b><br>Độ âm điện, tính phi kim, tính acid.</div>
+    </div>
+  </div>
+
+  
+<div class="topic-quiz" id="trendThinkingQuiz">
+  <div class="topic-quiz-head">
+    <h3>📈 50 câu tư duy — Xu hướng tính chất</h3>
+    <div class="topic-stats">
+      <span class="topic-chip" id="tqNum">1/50</span>
+      <span class="topic-chip">Đúng: <b id="tqScore">0</b></span>
+      <span class="topic-chip">Chuỗi: <b id="tqStreak">0</b></span>
+    </div>
+  </div>
+  <div class="topic-progress"><div id="tqBar" style="width:2%"></div></div>
+  <div class="topic-question" id="tqQuestion"></div>
+  <div id="tqOptions"></div>
+  <div id="tqFeedback" class="topic-feedback"></div>
+  <div class="topic-controls">
+    <button class="btn" id="tqNext" style="display:none">Câu tiếp theo</button>
+    <button class="btn secondary" id="tqReset">Làm lại 50 câu</button>
+  </div>
+</div>
+
+<div class="trend-quiz">
+    <h3>🎯 Kiểm tra phản xạ</h3>
+    <p><b>Trong chu kỳ 3, nguyên tố nào có bán kính nguyên tử lớn nhất?</b></p>
+    <div class="actions left">
+      <button class="btn secondary trend-choice" data-correct="true">Na</button>
+      <button class="btn secondary trend-choice">Al</button>
+      <button class="btn secondary trend-choice">Cl</button>
+    </div>
+    <div id="trendAnswer" class="trend-answer"></div>
+  </div>
+</section>
+
+
+<section id="balance" class="section panel">
+  <div class="balance-hero">
+    <h2>⚖️ Cân bằng phản ứng hóa học</h2>
+    <p>Rèn từ quy tắc bảo toàn nguyên tử đến phương pháp đại số và electron. Bộ 100 bài ở mức khá – giỏi có gợi ý, chấm hệ số và giải thích lỗi sai.</p>
+  </div>
+
+  <div class="balance-grid">
+    <article class="balance-card">
+      <h3>1. Luật gốc</h3>
+      <div class="balance-formula">Tổng số nguyên tử mỗi nguyên tố ở vế trái = tổng số nguyên tử nguyên tố đó ở vế phải.</div>
+      <p><b>Chỉ được đổi hệ số.</b> Không được sửa chỉ số trong công thức hóa học.</p>
+    </article>
+    <article class="balance-card">
+      <h3>2. Quy trình 5 bước</h3>
+      <ol class="balance-steps">
+        <li>Đếm số nguyên tử ở hai vế.</li>
+        <li>Chọn nguyên tố xuất hiện trong ít chất nhất.</li>
+        <li>Cân bằng nhóm nguyên tử còn nguyên vẹn trước.</li>
+        <li>Để H và O về cuối.</li>
+        <li>Rút gọn về bộ số nguyên nhỏ nhất.</li>
+      </ol>
+    </article>
+    <article class="balance-card">
+      <h3>3. Công thức nâng cao</h3>
+      <div class="balance-formula">
+        Đại số: đặt aA + bB → cC + dD<br>
+        Lập phương trình theo từng nguyên tố.<br><br>
+        Oxi hóa – khử:<br>
+        Tổng e nhường = Tổng e nhận
+      </div>
+    </article>
+  </div>
+
+  <div class="balance-grid">
+    <div class="balance-tip">
+      <b>Mẹo cháy:</b> Cân bằng C → H → O. Nếu hệ số O₂ là phân số, nhân toàn bộ phương trình để thu hệ số nguyên.
+    </div>
+    <div class="balance-tip">
+      <b>Mẹo nhóm nguyên tử:</b> SO₄, NO₃, CO₃, OH có thể xem như “một khối” nếu không bị phá vỡ.
+    </div>
+    <div class="balance-warning">
+      <b>Lỗi hay gặp:</b> đổi H₂O thành H₂O₂ hoặc đổi CO₂ thành C₂O₄. Đây là thay chất, không phải cân bằng.
+    </div>
+  </div>
+
+  <div class="balance-practice">
+    <div class="balance-stats">
+      <div class="balance-stat"><b id="bqNum">1/100</b>Bài hiện tại</div>
+      <div class="balance-stat"><b id="bqScore">0</b>Số câu đúng</div>
+      <div class="balance-stat"><b id="bqStreak">0</b>Chuỗi đúng</div>
+      <div class="balance-stat"><b id="bqLevel">Khá</b>Mức độ</div>
+    </div>
+
+    <div class="progress"><div id="bqBar" style="width:1%"></div></div>
+
+    <div class="balance-filter">
+      <select id="bqCategory">
+        <option value="all">Tất cả dạng phản ứng</option>
+        <option>Cháy hydrocarbon</option>
+        <option>Cháy hợp chất hữu cơ</option>
+        <option>Kim loại – acid / thế</option>
+        <option>Tổng hợp</option>
+        <option>Phân hủy</option>
+        <option>Trao đổi / trung hòa</option>
+        <option>Oxi hóa – khử</option>
+      </select>
+      <button class="btn secondary" id="bqRandom">Bài ngẫu nhiên</button>
+    </div>
+
+    <div id="bqEquation" class="equation-box"></div>
+    <p class="note" style="text-align:center">Nhập hệ số theo đúng thứ tự các chất. Có thể nhập 1.</p>
+    <div id="bqInputs" class="coeff-inputs"></div>
+
+    <div class="balance-controls">
+      <button class="btn" id="bqCheck">Kiểm tra</button>
+      <button class="btn secondary" id="bqHintBtn">Gợi ý</button>
+      <button class="btn secondary" id="bqPrev">← Bài trước</button>
+      <button class="btn" id="bqNext">Bài tiếp →</button>
+      <button class="btn bad" id="bqReset">Làm lại</button>
+    </div>
+
+    <div id="bqHint" class="balance-hint"></div>
+    <div id="bqFeedback" class="balance-feedback"></div>
+  </div>
+</section>
+
+</main>
+
+<div id="modal" class="modal"><div class="card"><button class="close" id="close">Đóng</button><div id="detail"></div></div></div>
+
+<script>
+const elements=[{"z": 1, "symbol": "H", "name": "Hiđro", "en": "Hydrogen", "period": 1, "group": 1, "category": "phi_kim", "valence": "I"}, {"z": 2, "symbol": "He", "name": "Heli", "en": "Helium", "period": 1, "group": 18, "category": "khi_hiem", "valence": "0"}, {"z": 3, "symbol": "Li", "name": "Liti", "en": "Lithium", "period": 2, "group": 1, "category": "kim_loai", "valence": "I"}, {"z": 4, "symbol": "Be", "name": "Beri", "en": "Beryllium", "period": 2, "group": 2, "category": "kim_loai", "valence": "II"}, {"z": 5, "symbol": "B", "name": "Bo", "en": "Boron", "period": 2, "group": 13, "category": "phi_kim", "valence": "III"}, {"z": 6, "symbol": "C", "name": "Cacbon", "en": "Carbon", "period": 2, "group": 14, "category": "phi_kim", "valence": "II, IV"}, {"z": 7, "symbol": "N", "name": "Nitơ", "en": "Nitrogen", "period": 2, "group": 15, "category": "phi_kim", "valence": "III, V"}, {"z": 8, "symbol": "O", "name": "Oxi", "en": "Oxygen", "period": 2, "group": 16, "category": "phi_kim", "valence": "II"}, {"z": 9, "symbol": "F", "name": "Flo", "en": "Fluorine", "period": 2, "group": 17, "category": "phi_kim", "valence": "I"}, {"z": 10, "symbol": "Ne", "name": "Neon", "en": "Neon", "period": 2, "group": 18, "category": "khi_hiem", "valence": "0"}, {"z": 11, "symbol": "Na", "name": "Natri", "en": "Sodium", "period": 3, "group": 1, "category": "kim_loai", "valence": "I"}, {"z": 12, "symbol": "Mg", "name": "Magiê", "en": "Magnesium", "period": 3, "group": 2, "category": "kim_loai", "valence": "II"}, {"z": 13, "symbol": "Al", "name": "Nhôm", "en": "Aluminium", "period": 3, "group": 13, "category": "kim_loai", "valence": "III"}, {"z": 14, "symbol": "Si", "name": "Silic", "en": "Silicon", "period": 3, "group": 14, "category": "phi_kim", "valence": "IV"}, {"z": 15, "symbol": "P", "name": "Photpho", "en": "Phosphorus", "period": 3, "group": 15, "category": "phi_kim", "valence": "III, V"}, {"z": 16, "symbol": "S", "name": "Lưu huỳnh", "en": "Sulfur", "period": 3, "group": 16, "category": "phi_kim", "valence": "II, IV, VI"}, {"z": 17, "symbol": "Cl", "name": "Clo", "en": "Chlorine", "period": 3, "group": 17, "category": "phi_kim", "valence": "I, III, V, VII"}, {"z": 18, "symbol": "Ar", "name": "Argon", "en": "Argon", "period": 3, "group": 18, "category": "khi_hiem", "valence": "0"}, {"z": 19, "symbol": "K", "name": "Kali", "en": "Potassium", "period": 4, "group": 1, "category": "kim_loai", "valence": "I"}, {"z": 20, "symbol": "Ca", "name": "Canxi", "en": "Calcium", "period": 4, "group": 2, "category": "kim_loai", "valence": "II"}, {"z": 21, "symbol": "Sc", "name": "Scandi", "en": "Scandium", "period": 4, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 22, "symbol": "Ti", "name": "Titan", "en": "Titanium", "period": 4, "group": 4, "category": "kim_loai", "valence": "II, III, IV"}, {"z": 23, "symbol": "V", "name": "Vanadi", "en": "Vanadium", "period": 4, "group": 5, "category": "kim_loai", "valence": "II, III, IV, V"}, {"z": 24, "symbol": "Cr", "name": "Crom", "en": "Chromium", "period": 4, "group": 6, "category": "kim_loai", "valence": "II, III, VI"}, {"z": 25, "symbol": "Mn", "name": "Mangan", "en": "Manganese", "period": 4, "group": 7, "category": "kim_loai", "valence": "II, IV, VII"}, {"z": 26, "symbol": "Fe", "name": "Sắt", "en": "Iron", "period": 4, "group": 8, "category": "kim_loai", "valence": "II, III"}, {"z": 27, "symbol": "Co", "name": "Coban", "en": "Cobalt", "period": 4, "group": 9, "category": "kim_loai", "valence": "II, III"}, {"z": 28, "symbol": "Ni", "name": "Niken", "en": "Nickel", "period": 4, "group": 10, "category": "kim_loai", "valence": "II, III"}, {"z": 29, "symbol": "Cu", "name": "Đồng", "en": "Copper", "period": 4, "group": 11, "category": "kim_loai", "valence": "I, II"}, {"z": 30, "symbol": "Zn", "name": "Kẽm", "en": "Zinc", "period": 4, "group": 12, "category": "kim_loai", "valence": "II"}, {"z": 31, "symbol": "Ga", "name": "Gali", "en": "Gallium", "period": 4, "group": 13, "category": "kim_loai", "valence": "III"}, {"z": 32, "symbol": "Ge", "name": "Gecmani", "en": "Germanium", "period": 4, "group": 14, "category": "phi_kim", "valence": "II, IV"}, {"z": 33, "symbol": "As", "name": "Asen", "en": "Arsenic", "period": 4, "group": 15, "category": "phi_kim", "valence": "III, V"}, {"z": 34, "symbol": "Se", "name": "Selen", "en": "Selenium", "period": 4, "group": 16, "category": "phi_kim", "valence": "II, IV, VI"}, {"z": 35, "symbol": "Br", "name": "Brom", "en": "Bromine", "period": 4, "group": 17, "category": "phi_kim", "valence": "I, III, V, VII"}, {"z": 36, "symbol": "Kr", "name": "Krypton", "en": "Krypton", "period": 4, "group": 18, "category": "khi_hiem", "valence": "0"}, {"z": 37, "symbol": "Rb", "name": "Rubidi", "en": "Rubidium", "period": 5, "group": 1, "category": "kim_loai", "valence": "I"}, {"z": 38, "symbol": "Sr", "name": "Stronti", "en": "Strontium", "period": 5, "group": 2, "category": "kim_loai", "valence": "II"}, {"z": 39, "symbol": "Y", "name": "Ytri", "en": "Yttrium", "period": 5, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 40, "symbol": "Zr", "name": "Zirconi", "en": "Zirconium", "period": 5, "group": 4, "category": "kim_loai", "valence": "IV"}, {"z": 41, "symbol": "Nb", "name": "Niobi", "en": "Niobium", "period": 5, "group": 5, "category": "kim_loai", "valence": "III, V"}, {"z": 42, "symbol": "Mo", "name": "Molypden", "en": "Molybdenum", "period": 5, "group": 6, "category": "kim_loai", "valence": "II, III, IV, VI"}, {"z": 43, "symbol": "Tc", "name": "Tecneti", "en": "Technetium", "period": 5, "group": 7, "category": "kim_loai", "valence": "IV, VII"}, {"z": 44, "symbol": "Ru", "name": "Rutheni", "en": "Ruthenium", "period": 5, "group": 8, "category": "kim_loai", "valence": "II, III, IV, VIII"}, {"z": 45, "symbol": "Rh", "name": "Rhodi", "en": "Rhodium", "period": 5, "group": 9, "category": "kim_loai", "valence": "III"}, {"z": 46, "symbol": "Pd", "name": "Paladi", "en": "Palladium", "period": 5, "group": 10, "category": "kim_loai", "valence": "II, IV"}, {"z": 47, "symbol": "Ag", "name": "Bạc", "en": "Silver", "period": 5, "group": 11, "category": "kim_loai", "valence": "I"}, {"z": 48, "symbol": "Cd", "name": "Cadimi", "en": "Cadmium", "period": 5, "group": 12, "category": "kim_loai", "valence": "II"}, {"z": 49, "symbol": "In", "name": "Indi", "en": "Indium", "period": 5, "group": 13, "category": "kim_loai", "valence": "I, III"}, {"z": 50, "symbol": "Sn", "name": "Thiếc", "en": "Tin", "period": 5, "group": 14, "category": "kim_loai", "valence": "II, IV"}, {"z": 51, "symbol": "Sb", "name": "Antimon", "en": "Antimony", "period": 5, "group": 15, "category": "phi_kim", "valence": "III, V"}, {"z": 52, "symbol": "Te", "name": "Telua", "en": "Tellurium", "period": 5, "group": 16, "category": "phi_kim", "valence": "II, IV, VI"}, {"z": 53, "symbol": "I", "name": "Iốt", "en": "Iodine", "period": 5, "group": 17, "category": "phi_kim", "valence": "I, III, V, VII"}, {"z": 54, "symbol": "Xe", "name": "Xenon", "en": "Xenon", "period": 5, "group": 18, "category": "khi_hiem", "valence": "0, II, IV, VI, VIII"}, {"z": 55, "symbol": "Cs", "name": "Xesi", "en": "Caesium", "period": 6, "group": 1, "category": "kim_loai", "valence": "I"}, {"z": 56, "symbol": "Ba", "name": "Bari", "en": "Barium", "period": 6, "group": 2, "category": "kim_loai", "valence": "II"}, {"z": 57, "symbol": "La", "name": "Lantan", "en": "Lanthanum", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 58, "symbol": "Ce", "name": "Xeri", "en": "Cerium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III, IV"}, {"z": 59, "symbol": "Pr", "name": "Praseodymi", "en": "Praseodymium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III, IV"}, {"z": 60, "symbol": "Nd", "name": "Neodymi", "en": "Neodymium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 61, "symbol": "Pm", "name": "Prometi", "en": "Promethium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 62, "symbol": "Sm", "name": "Samari", "en": "Samarium", "period": 6, "group": 3, "category": "kim_loai", "valence": "II, III"}, {"z": 63, "symbol": "Eu", "name": "Europi", "en": "Europium", "period": 6, "group": 3, "category": "kim_loai", "valence": "II, III"}, {"z": 64, "symbol": "Gd", "name": "Gadolini", "en": "Gadolinium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 65, "symbol": "Tb", "name": "Terbi", "en": "Terbium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III, IV"}, {"z": 66, "symbol": "Dy", "name": "Dysprosi", "en": "Dysprosium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 67, "symbol": "Ho", "name": "Holmi", "en": "Holmium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 68, "symbol": "Er", "name": "Erbi", "en": "Erbium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 69, "symbol": "Tm", "name": "Thuli", "en": "Thulium", "period": 6, "group": 3, "category": "kim_loai", "valence": "II, III"}, {"z": 70, "symbol": "Yb", "name": "Ytterbi", "en": "Ytterbium", "period": 6, "group": 3, "category": "kim_loai", "valence": "II, III"}, {"z": 71, "symbol": "Lu", "name": "Luteti", "en": "Lutetium", "period": 6, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 72, "symbol": "Hf", "name": "Hafni", "en": "Hafnium", "period": 6, "group": 4, "category": "kim_loai", "valence": "IV"}, {"z": 73, "symbol": "Ta", "name": "Tantali", "en": "Tantalum", "period": 6, "group": 5, "category": "kim_loai", "valence": "V"}, {"z": 74, "symbol": "W", "name": "Vonfram", "en": "Tungsten", "period": 6, "group": 6, "category": "kim_loai", "valence": "II, IV, VI"}, {"z": 75, "symbol": "Re", "name": "Rheni", "en": "Rhenium", "period": 6, "group": 7, "category": "kim_loai", "valence": "IV, VI, VII"}, {"z": 76, "symbol": "Os", "name": "Osmi", "en": "Osmium", "period": 6, "group": 8, "category": "kim_loai", "valence": "II, III, IV, VIII"}, {"z": 77, "symbol": "Ir", "name": "Iridi", "en": "Iridium", "period": 6, "group": 9, "category": "kim_loai", "valence": "III, IV"}, {"z": 78, "symbol": "Pt", "name": "Platin", "en": "Platinum", "period": 6, "group": 10, "category": "kim_loai", "valence": "II, IV"}, {"z": 79, "symbol": "Au", "name": "Vàng", "en": "Gold", "period": 6, "group": 11, "category": "kim_loai", "valence": "I, III"}, {"z": 80, "symbol": "Hg", "name": "Thủy ngân", "en": "Mercury", "period": 6, "group": 12, "category": "kim_loai", "valence": "I, II"}, {"z": 81, "symbol": "Tl", "name": "Tali", "en": "Thallium", "period": 6, "group": 13, "category": "kim_loai", "valence": "I, III"}, {"z": 82, "symbol": "Pb", "name": "Chì", "en": "Lead", "period": 6, "group": 14, "category": "kim_loai", "valence": "II, IV"}, {"z": 83, "symbol": "Bi", "name": "Bitmut", "en": "Bismuth", "period": 6, "group": 15, "category": "kim_loai", "valence": "III, V"}, {"z": 84, "symbol": "Po", "name": "Poloni", "en": "Polonium", "period": 6, "group": 16, "category": "phi_kim", "valence": "II, IV, VI"}, {"z": 85, "symbol": "At", "name": "Astatin", "en": "Astatine", "period": 6, "group": 17, "category": "phi_kim", "valence": "I, III, V, VII"}, {"z": 86, "symbol": "Rn", "name": "Radon", "en": "Radon", "period": 6, "group": 18, "category": "khi_hiem", "valence": "0"}, {"z": 87, "symbol": "Fr", "name": "Franxi", "en": "Francium", "period": 7, "group": 1, "category": "kim_loai", "valence": "I"}, {"z": 88, "symbol": "Ra", "name": "Radi", "en": "Radium", "period": 7, "group": 2, "category": "kim_loai", "valence": "II"}, {"z": 89, "symbol": "Ac", "name": "Actini", "en": "Actinium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 90, "symbol": "Th", "name": "Thori", "en": "Thorium", "period": 7, "group": 3, "category": "kim_loai", "valence": "IV"}, {"z": 91, "symbol": "Pa", "name": "Protactini", "en": "Protactinium", "period": 7, "group": 3, "category": "kim_loai", "valence": "IV, V"}, {"z": 92, "symbol": "U", "name": "Urani", "en": "Uranium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III, IV, V, VI"}, {"z": 93, "symbol": "Np", "name": "Neptuni", "en": "Neptunium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III, IV, V, VI, VII"}, {"z": 94, "symbol": "Pu", "name": "Plutoni", "en": "Plutonium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III, IV, V, VI"}, {"z": 95, "symbol": "Am", "name": "Americi", "en": "Americium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 96, "symbol": "Cm", "name": "Curi", "en": "Curium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 97, "symbol": "Bk", "name": "Berkeli", "en": "Berkelium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III, IV"}, {"z": 98, "symbol": "Cf", "name": "Californi", "en": "Californium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 99, "symbol": "Es", "name": "Einsteini", "en": "Einsteinium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 100, "symbol": "Fm", "name": "Fermi", "en": "Fermium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 101, "symbol": "Md", "name": "Mendelevi", "en": "Mendelevium", "period": 7, "group": 3, "category": "kim_loai", "valence": "II, III"}, {"z": 102, "symbol": "No", "name": "Nobeli", "en": "Nobelium", "period": 7, "group": 3, "category": "kim_loai", "valence": "II, III"}, {"z": 103, "symbol": "Lr", "name": "Lawrenci", "en": "Lawrencium", "period": 7, "group": 3, "category": "kim_loai", "valence": "III"}, {"z": 104, "symbol": "Rf", "name": "Rutherfordi", "en": "Rutherfordium", "period": 7, "group": 4, "category": "kim_loai", "valence": "IV"}, {"z": 105, "symbol": "Db", "name": "Dubni", "en": "Dubnium", "period": 7, "group": 5, "category": "kim_loai", "valence": "V"}, {"z": 106, "symbol": "Sg", "name": "Seaborgi", "en": "Seaborgium", "period": 7, "group": 6, "category": "kim_loai", "valence": "VI"}, {"z": 107, "symbol": "Bh", "name": "Bohri", "en": "Bohrium", "period": 7, "group": 7, "category": "kim_loai", "valence": "VII"}, {"z": 108, "symbol": "Hs", "name": "Hassi", "en": "Hassium", "period": 7, "group": 8, "category": "kim_loai", "valence": "VIII"}, {"z": 109, "symbol": "Mt", "name": "Meitneri", "en": "Meitnerium", "period": 7, "group": 9, "category": "kim_loai", "valence": "chưa rõ"}, {"z": 110, "symbol": "Ds", "name": "Darmstadti", "en": "Darmstadtium", "period": 7, "group": 10, "category": "kim_loai", "valence": "chưa rõ"}, {"z": 111, "symbol": "Rg", "name": "Roentgeni", "en": "Roentgenium", "period": 7, "group": 11, "category": "kim_loai", "valence": "I, III"}, {"z": 112, "symbol": "Cn", "name": "Copernixi", "en": "Copernicium", "period": 7, "group": 12, "category": "kim_loai", "valence": "II"}, {"z": 113, "symbol": "Nh", "name": "Nihoni", "en": "Nihonium", "period": 7, "group": 13, "category": "kim_loai", "valence": "I, III"}, {"z": 114, "symbol": "Fl", "name": "Flerovi", "en": "Flerovium", "period": 7, "group": 14, "category": "kim_loai", "valence": "II, IV"}, {"z": 115, "symbol": "Mc", "name": "Moscovi", "en": "Moscovium", "period": 7, "group": 15, "category": "kim_loai", "valence": "I, III"}, {"z": 116, "symbol": "Lv", "name": "Livermori", "en": "Livermorium", "period": 7, "group": 16, "category": "phi_kim", "valence": "II, IV"}, {"z": 117, "symbol": "Ts", "name": "Tennessine", "en": "Tennessine", "period": 7, "group": 17, "category": "phi_kim", "valence": "I, III, V, VII"}, {"z": 118, "symbol": "Og", "name": "Oganesson", "en": "Oganesson", "period": 7, "group": 18, "category": "khi_hiem", "valence": "0"}];
+const positions={"1": [1, 1], "2": [1, 18], "3": [2, 1], "4": [2, 2], "5": [2, 13], "6": [2, 14], "7": [2, 15], "8": [2, 16], "9": [2, 17], "10": [2, 18], "11": [3, 1], "12": [3, 2], "13": [3, 13], "14": [3, 14], "15": [3, 15], "16": [3, 16], "17": [3, 17], "18": [3, 18], "19": [4, 1], "20": [4, 2], "21": [4, 3], "22": [4, 4], "23": [4, 5], "24": [4, 6], "25": [4, 7], "26": [4, 8], "27": [4, 9], "28": [4, 10], "29": [4, 11], "30": [4, 12], "31": [4, 13], "32": [4, 14], "33": [4, 15], "34": [4, 16], "35": [4, 17], "36": [4, 18], "37": [5, 1], "38": [5, 2], "39": [5, 3], "40": [5, 4], "41": [5, 5], "42": [5, 6], "43": [5, 7], "44": [5, 8], "45": [5, 9], "46": [5, 10], "47": [5, 11], "48": [5, 12], "49": [5, 13], "50": [5, 14], "51": [5, 15], "52": [5, 16], "53": [5, 17], "54": [5, 18], "55": [6, 1], "56": [6, 2], "57": [6, 3], "58": [8, 3], "59": [8, 4], "60": [8, 5], "61": [8, 6], "62": [8, 7], "63": [8, 8], "64": [8, 9], "65": [8, 10], "66": [8, 11], "67": [8, 12], "68": [8, 13], "69": [8, 14], "70": [8, 15], "71": [8, 16], "72": [6, 4], "73": [6, 5], "74": [6, 6], "75": [6, 7], "76": [6, 8], "77": [6, 9], "78": [6, 10], "79": [6, 11], "80": [6, 12], "81": [6, 13], "82": [6, 14], "83": [6, 15], "84": [6, 16], "85": [6, 17], "86": [6, 18], "87": [7, 1], "88": [7, 2], "89": [7, 3], "90": [9, 3], "91": [9, 4], "92": [9, 5], "93": [9, 6], "94": [9, 7], "95": [9, 8], "96": [9, 9], "97": [9, 10], "98": [9, 11], "99": [9, 12], "100": [9, 13], "101": [9, 14], "102": [9, 15], "103": [9, 16], "104": [7, 4], "105": [7, 5], "106": [7, 6], "107": [7, 7], "108": [7, 8], "109": [7, 9], "110": [7, 10], "111": [7, 11], "112": [7, 12], "113": [7, 13], "114": [7, 14], "115": [7, 15], "116": [7, 16], "117": [7, 17], "118": [7, 18]};
+const questions=[{"q": "Nguyên tố có số hiệu nguyên tử 1 là nguyên tố nào?", "options": ["Hiđro"], "answer": "Hiđro", "explain": "Số hiệu nguyên tử 1 ứng với Hiđro (H)."}, {"q": "Nguyên tố có số hiệu nguyên tử 2 là nguyên tố nào?", "options": ["Heli"], "answer": "Heli", "explain": "Số hiệu nguyên tử 2 ứng với Heli (He)."}, {"q": "Nguyên tố có số hiệu nguyên tử 3 là nguyên tố nào?", "options": ["Liti"], "answer": "Liti", "explain": "Số hiệu nguyên tử 3 ứng với Liti (Li)."}, {"q": "Nguyên tố có số hiệu nguyên tử 4 là nguyên tố nào?", "options": ["Beri"], "answer": "Beri", "explain": "Số hiệu nguyên tử 4 ứng với Beri (Be)."}, {"q": "Nguyên tố có số hiệu nguyên tử 5 là nguyên tố nào?", "options": ["Bo"], "answer": "Bo", "explain": "Số hiệu nguyên tử 5 ứng với Bo (B)."}, {"q": "Nguyên tố có số hiệu nguyên tử 6 là nguyên tố nào?", "options": ["Cacbon"], "answer": "Cacbon", "explain": "Số hiệu nguyên tử 6 ứng với Cacbon (C)."}, {"q": "Nguyên tố có số hiệu nguyên tử 7 là nguyên tố nào?", "options": ["Nitơ"], "answer": "Nitơ", "explain": "Số hiệu nguyên tử 7 ứng với Nitơ (N)."}, {"q": "Nguyên tố có số hiệu nguyên tử 8 là nguyên tố nào?", "options": ["Oxi"], "answer": "Oxi", "explain": "Số hiệu nguyên tử 8 ứng với Oxi (O)."}, {"q": "Nguyên tố có số hiệu nguyên tử 9 là nguyên tố nào?", "options": ["Flo"], "answer": "Flo", "explain": "Số hiệu nguyên tử 9 ứng với Flo (F)."}, {"q": "Nguyên tố có số hiệu nguyên tử 10 là nguyên tố nào?", "options": ["Neon"], "answer": "Neon", "explain": "Số hiệu nguyên tử 10 ứng với Neon (Ne)."}, {"q": "Nguyên tố có số hiệu nguyên tử 11 là nguyên tố nào?", "options": ["Natri"], "answer": "Natri", "explain": "Số hiệu nguyên tử 11 ứng với Natri (Na)."}, {"q": "Nguyên tố có số hiệu nguyên tử 12 là nguyên tố nào?", "options": ["Magiê"], "answer": "Magiê", "explain": "Số hiệu nguyên tử 12 ứng với Magiê (Mg)."}, {"q": "Nguyên tố có số hiệu nguyên tử 13 là nguyên tố nào?", "options": ["Nhôm"], "answer": "Nhôm", "explain": "Số hiệu nguyên tử 13 ứng với Nhôm (Al)."}, {"q": "Nguyên tố có số hiệu nguyên tử 14 là nguyên tố nào?", "options": ["Silic"], "answer": "Silic", "explain": "Số hiệu nguyên tử 14 ứng với Silic (Si)."}, {"q": "Nguyên tố có số hiệu nguyên tử 15 là nguyên tố nào?", "options": ["Photpho"], "answer": "Photpho", "explain": "Số hiệu nguyên tử 15 ứng với Photpho (P)."}, {"q": "Nguyên tố có số hiệu nguyên tử 16 là nguyên tố nào?", "options": ["Lưu huỳnh"], "answer": "Lưu huỳnh", "explain": "Số hiệu nguyên tử 16 ứng với Lưu huỳnh (S)."}, {"q": "Nguyên tố có số hiệu nguyên tử 17 là nguyên tố nào?", "options": ["Clo"], "answer": "Clo", "explain": "Số hiệu nguyên tử 17 ứng với Clo (Cl)."}, {"q": "Nguyên tố có số hiệu nguyên tử 18 là nguyên tố nào?", "options": ["Argon"], "answer": "Argon", "explain": "Số hiệu nguyên tử 18 ứng với Argon (Ar)."}, {"q": "Nguyên tố có số hiệu nguyên tử 19 là nguyên tố nào?", "options": ["Kali"], "answer": "Kali", "explain": "Số hiệu nguyên tử 19 ứng với Kali (K)."}, {"q": "Nguyên tố có số hiệu nguyên tử 20 là nguyên tố nào?", "options": ["Canxi"], "answer": "Canxi", "explain": "Số hiệu nguyên tử 20 ứng với Canxi (Ca)."}, {"q": "Nguyên tố có số hiệu nguyên tử 21 là nguyên tố nào?", "options": ["Scandi"], "answer": "Scandi", "explain": "Số hiệu nguyên tử 21 ứng với Scandi (Sc)."}, {"q": "Nguyên tố có số hiệu nguyên tử 22 là nguyên tố nào?", "options": ["Titan"], "answer": "Titan", "explain": "Số hiệu nguyên tử 22 ứng với Titan (Ti)."}, {"q": "Nguyên tố có số hiệu nguyên tử 23 là nguyên tố nào?", "options": ["Vanadi"], "answer": "Vanadi", "explain": "Số hiệu nguyên tử 23 ứng với Vanadi (V)."}, {"q": "Nguyên tố có số hiệu nguyên tử 24 là nguyên tố nào?", "options": ["Crom"], "answer": "Crom", "explain": "Số hiệu nguyên tử 24 ứng với Crom (Cr)."}, {"q": "Nguyên tố có số hiệu nguyên tử 25 là nguyên tố nào?", "options": ["Mangan"], "answer": "Mangan", "explain": "Số hiệu nguyên tử 25 ứng với Mangan (Mn)."}, {"q": "Nguyên tố có số hiệu nguyên tử 26 là nguyên tố nào?", "options": ["Sắt"], "answer": "Sắt", "explain": "Số hiệu nguyên tử 26 ứng với Sắt (Fe)."}, {"q": "Nguyên tố có số hiệu nguyên tử 27 là nguyên tố nào?", "options": ["Coban"], "answer": "Coban", "explain": "Số hiệu nguyên tử 27 ứng với Coban (Co)."}, {"q": "Nguyên tố có số hiệu nguyên tử 28 là nguyên tố nào?", "options": ["Niken"], "answer": "Niken", "explain": "Số hiệu nguyên tử 28 ứng với Niken (Ni)."}, {"q": "Nguyên tố có số hiệu nguyên tử 29 là nguyên tố nào?", "options": ["Đồng"], "answer": "Đồng", "explain": "Số hiệu nguyên tử 29 ứng với Đồng (Cu)."}, {"q": "Nguyên tố có số hiệu nguyên tử 30 là nguyên tố nào?", "options": ["Kẽm"], "answer": "Kẽm", "explain": "Số hiệu nguyên tử 30 ứng với Kẽm (Zn)."}, {"q": "Nguyên tố có số hiệu nguyên tử 31 là nguyên tố nào?", "options": ["Gali"], "answer": "Gali", "explain": "Số hiệu nguyên tử 31 ứng với Gali (Ga)."}, {"q": "Nguyên tố có số hiệu nguyên tử 32 là nguyên tố nào?", "options": ["Gecmani"], "answer": "Gecmani", "explain": "Số hiệu nguyên tử 32 ứng với Gecmani (Ge)."}, {"q": "Nguyên tố có số hiệu nguyên tử 33 là nguyên tố nào?", "options": ["Asen"], "answer": "Asen", "explain": "Số hiệu nguyên tử 33 ứng với Asen (As)."}, {"q": "Nguyên tố có số hiệu nguyên tử 34 là nguyên tố nào?", "options": ["Selen"], "answer": "Selen", "explain": "Số hiệu nguyên tử 34 ứng với Selen (Se)."}, {"q": "Nguyên tố có số hiệu nguyên tử 35 là nguyên tố nào?", "options": ["Brom"], "answer": "Brom", "explain": "Số hiệu nguyên tử 35 ứng với Brom (Br)."}, {"q": "Nguyên tố có số hiệu nguyên tử 36 là nguyên tố nào?", "options": ["Krypton"], "answer": "Krypton", "explain": "Số hiệu nguyên tử 36 ứng với Krypton (Kr)."}, {"q": "Nguyên tố có số hiệu nguyên tử 37 là nguyên tố nào?", "options": ["Rubidi"], "answer": "Rubidi", "explain": "Số hiệu nguyên tử 37 ứng với Rubidi (Rb)."}, {"q": "Nguyên tố có số hiệu nguyên tử 38 là nguyên tố nào?", "options": ["Stronti"], "answer": "Stronti", "explain": "Số hiệu nguyên tử 38 ứng với Stronti (Sr)."}, {"q": "Nguyên tố có số hiệu nguyên tử 39 là nguyên tố nào?", "options": ["Ytri"], "answer": "Ytri", "explain": "Số hiệu nguyên tử 39 ứng với Ytri (Y)."}, {"q": "Nguyên tố có số hiệu nguyên tử 40 là nguyên tố nào?", "options": ["Zirconi"], "answer": "Zirconi", "explain": "Số hiệu nguyên tử 40 ứng với Zirconi (Zr)."}, {"q": "Nguyên tố có số hiệu nguyên tử 41 là nguyên tố nào?", "options": ["Niobi"], "answer": "Niobi", "explain": "Số hiệu nguyên tử 41 ứng với Niobi (Nb)."}, {"q": "Nguyên tố có số hiệu nguyên tử 42 là nguyên tố nào?", "options": ["Molypden"], "answer": "Molypden", "explain": "Số hiệu nguyên tử 42 ứng với Molypden (Mo)."}, {"q": "Nguyên tố có số hiệu nguyên tử 43 là nguyên tố nào?", "options": ["Tecneti"], "answer": "Tecneti", "explain": "Số hiệu nguyên tử 43 ứng với Tecneti (Tc)."}, {"q": "Nguyên tố có số hiệu nguyên tử 44 là nguyên tố nào?", "options": ["Rutheni"], "answer": "Rutheni", "explain": "Số hiệu nguyên tử 44 ứng với Rutheni (Ru)."}, {"q": "Nguyên tố có số hiệu nguyên tử 45 là nguyên tố nào?", "options": ["Rhodi"], "answer": "Rhodi", "explain": "Số hiệu nguyên tử 45 ứng với Rhodi (Rh)."}, {"q": "Nguyên tố có số hiệu nguyên tử 46 là nguyên tố nào?", "options": ["Paladi"], "answer": "Paladi", "explain": "Số hiệu nguyên tử 46 ứng với Paladi (Pd)."}, {"q": "Nguyên tố có số hiệu nguyên tử 47 là nguyên tố nào?", "options": ["Bạc"], "answer": "Bạc", "explain": "Số hiệu nguyên tử 47 ứng với Bạc (Ag)."}, {"q": "Nguyên tố có số hiệu nguyên tử 48 là nguyên tố nào?", "options": ["Cadimi"], "answer": "Cadimi", "explain": "Số hiệu nguyên tử 48 ứng với Cadimi (Cd)."}, {"q": "Nguyên tố có số hiệu nguyên tử 49 là nguyên tố nào?", "options": ["Indi"], "answer": "Indi", "explain": "Số hiệu nguyên tử 49 ứng với Indi (In)."}, {"q": "Nguyên tố có số hiệu nguyên tử 50 là nguyên tố nào?", "options": ["Thiếc"], "answer": "Thiếc", "explain": "Số hiệu nguyên tử 50 ứng với Thiếc (Sn)."}, {"q": "Ký hiệu hóa học của Hiđro là gì?", "options": ["H"], "answer": "H", "explain": "Hiđro có ký hiệu là H."}, {"q": "Ký hiệu hóa học của Heli là gì?", "options": ["He"], "answer": "He", "explain": "Heli có ký hiệu là He."}, {"q": "Ký hiệu hóa học của Liti là gì?", "options": ["Li"], "answer": "Li", "explain": "Liti có ký hiệu là Li."}, {"q": "Ký hiệu hóa học của Beri là gì?", "options": ["Be"], "answer": "Be", "explain": "Beri có ký hiệu là Be."}, {"q": "Ký hiệu hóa học của Bo là gì?", "options": ["B"], "answer": "B", "explain": "Bo có ký hiệu là B."}, {"q": "Ký hiệu hóa học của Cacbon là gì?", "options": ["C"], "answer": "C", "explain": "Cacbon có ký hiệu là C."}, {"q": "Ký hiệu hóa học của Nitơ là gì?", "options": ["N"], "answer": "N", "explain": "Nitơ có ký hiệu là N."}, {"q": "Ký hiệu hóa học của Oxi là gì?", "options": ["O"], "answer": "O", "explain": "Oxi có ký hiệu là O."}, {"q": "Ký hiệu hóa học của Flo là gì?", "options": ["F"], "answer": "F", "explain": "Flo có ký hiệu là F."}, {"q": "Ký hiệu hóa học của Neon là gì?", "options": ["Ne"], "answer": "Ne", "explain": "Neon có ký hiệu là Ne."}, {"q": "Ký hiệu hóa học của Natri là gì?", "options": ["Na"], "answer": "Na", "explain": "Natri có ký hiệu là Na."}, {"q": "Ký hiệu hóa học của Magiê là gì?", "options": ["Mg"], "answer": "Mg", "explain": "Magiê có ký hiệu là Mg."}, {"q": "Ký hiệu hóa học của Nhôm là gì?", "options": ["Al"], "answer": "Al", "explain": "Nhôm có ký hiệu là Al."}, {"q": "Ký hiệu hóa học của Silic là gì?", "options": ["Si"], "answer": "Si", "explain": "Silic có ký hiệu là Si."}, {"q": "Ký hiệu hóa học của Photpho là gì?", "options": ["P"], "answer": "P", "explain": "Photpho có ký hiệu là P."}, {"q": "Ký hiệu hóa học của Lưu huỳnh là gì?", "options": ["S"], "answer": "S", "explain": "Lưu huỳnh có ký hiệu là S."}, {"q": "Ký hiệu hóa học của Clo là gì?", "options": ["Cl"], "answer": "Cl", "explain": "Clo có ký hiệu là Cl."}, {"q": "Ký hiệu hóa học của Argon là gì?", "options": ["Ar"], "answer": "Ar", "explain": "Argon có ký hiệu là Ar."}, {"q": "Ký hiệu hóa học của Kali là gì?", "options": ["K"], "answer": "K", "explain": "Kali có ký hiệu là K."}, {"q": "Ký hiệu hóa học của Canxi là gì?", "options": ["Ca"], "answer": "Ca", "explain": "Canxi có ký hiệu là Ca."}, {"q": "Ký hiệu hóa học của Scandi là gì?", "options": ["Sc"], "answer": "Sc", "explain": "Scandi có ký hiệu là Sc."}, {"q": "Ký hiệu hóa học của Titan là gì?", "options": ["Ti"], "answer": "Ti", "explain": "Titan có ký hiệu là Ti."}, {"q": "Ký hiệu hóa học của Vanadi là gì?", "options": ["V"], "answer": "V", "explain": "Vanadi có ký hiệu là V."}, {"q": "Ký hiệu hóa học của Crom là gì?", "options": ["Cr"], "answer": "Cr", "explain": "Crom có ký hiệu là Cr."}, {"q": "Ký hiệu hóa học của Mangan là gì?", "options": ["Mn"], "answer": "Mn", "explain": "Mangan có ký hiệu là Mn."}, {"q": "Ký hiệu hóa học của Sắt là gì?", "options": ["Fe"], "answer": "Fe", "explain": "Sắt có ký hiệu là Fe."}, {"q": "Ký hiệu hóa học của Coban là gì?", "options": ["Co"], "answer": "Co", "explain": "Coban có ký hiệu là Co."}, {"q": "Ký hiệu hóa học của Niken là gì?", "options": ["Ni"], "answer": "Ni", "explain": "Niken có ký hiệu là Ni."}, {"q": "Ký hiệu hóa học của Đồng là gì?", "options": ["Cu"], "answer": "Cu", "explain": "Đồng có ký hiệu là Cu."}, {"q": "Ký hiệu hóa học của Kẽm là gì?", "options": ["Zn"], "answer": "Zn", "explain": "Kẽm có ký hiệu là Zn."}, {"q": "Ký hiệu hóa học của Gali là gì?", "options": ["Ga"], "answer": "Ga", "explain": "Gali có ký hiệu là Ga."}, {"q": "Ký hiệu hóa học của Gecmani là gì?", "options": ["Ge"], "answer": "Ge", "explain": "Gecmani có ký hiệu là Ge."}, {"q": "Ký hiệu hóa học của Asen là gì?", "options": ["As"], "answer": "As", "explain": "Asen có ký hiệu là As."}, {"q": "Ký hiệu hóa học của Selen là gì?", "options": ["Se"], "answer": "Se", "explain": "Selen có ký hiệu là Se."}, {"q": "Ký hiệu hóa học của Brom là gì?", "options": ["Br"], "answer": "Br", "explain": "Brom có ký hiệu là Br."}, {"q": "Ký hiệu hóa học của Krypton là gì?", "options": ["Kr"], "answer": "Kr", "explain": "Krypton có ký hiệu là Kr."}, {"q": "Ký hiệu hóa học của Rubidi là gì?", "options": ["Rb"], "answer": "Rb", "explain": "Rubidi có ký hiệu là Rb."}, {"q": "Ký hiệu hóa học của Stronti là gì?", "options": ["Sr"], "answer": "Sr", "explain": "Stronti có ký hiệu là Sr."}, {"q": "Ký hiệu hóa học của Ytri là gì?", "options": ["Y"], "answer": "Y", "explain": "Ytri có ký hiệu là Y."}, {"q": "Ký hiệu hóa học của Zirconi là gì?", "options": ["Zr"], "answer": "Zr", "explain": "Zirconi có ký hiệu là Zr."}, {"q": "Ký hiệu hóa học của Niobi là gì?", "options": ["Nb"], "answer": "Nb", "explain": "Niobi có ký hiệu là Nb."}, {"q": "Ký hiệu hóa học của Molypden là gì?", "options": ["Mo"], "answer": "Mo", "explain": "Molypden có ký hiệu là Mo."}, {"q": "Ký hiệu hóa học của Tecneti là gì?", "options": ["Tc"], "answer": "Tc", "explain": "Tecneti có ký hiệu là Tc."}, {"q": "Ký hiệu hóa học của Rutheni là gì?", "options": ["Ru"], "answer": "Ru", "explain": "Rutheni có ký hiệu là Ru."}, {"q": "Ký hiệu hóa học của Rhodi là gì?", "options": ["Rh"], "answer": "Rh", "explain": "Rhodi có ký hiệu là Rh."}, {"q": "Ký hiệu hóa học của Paladi là gì?", "options": ["Pd"], "answer": "Pd", "explain": "Paladi có ký hiệu là Pd."}, {"q": "Ký hiệu hóa học của Bạc là gì?", "options": ["Ag"], "answer": "Ag", "explain": "Bạc có ký hiệu là Ag."}, {"q": "Ký hiệu hóa học của Cadimi là gì?", "options": ["Cd"], "answer": "Cd", "explain": "Cadimi có ký hiệu là Cd."}, {"q": "Ký hiệu hóa học của Indi là gì?", "options": ["In"], "answer": "In", "explain": "Indi có ký hiệu là In."}, {"q": "Ký hiệu hóa học của Thiếc là gì?", "options": ["Sn"], "answer": "Sn", "explain": "Thiếc có ký hiệu là Sn."}];
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+function renderTable(){
+ const grid=$("#ptable"); grid.innerHTML="";
+ const search=$("#search").value.trim().toLowerCase(); const filter=$("#filter").value;
+ for(let r=1;r<=9;r++) for(let c=1;c<=18;c++){
+   const e=elements.find(x=>positions[x.z][0]===r&&positions[x.z][1]===c);
+   if(!e){const d=document.createElement("div");d.className="el empty";grid.appendChild(d);continue}
+   const match=(!search||e.name.toLowerCase().includes(search)||e.symbol.toLowerCase().includes(search)||String(e.z)===search)&&(filter==="all"||e.category===filter);
+   const d=document.createElement("div");d.className="el "+e.category;d.style.opacity=match?1:.12;
+   d.innerHTML=`<div class="z">${e.z}</div><div class="sym">${e.symbol}</div><div class="nm">${e.name}</div>`;
+   if(match)d.onclick=()=>showDetail(e);grid.appendChild(d);
+ }
+}
+function showDetail(e){
+ $("#detail").innerHTML=`<div class="bigSym">${e.symbol}</div><h2>${e.name} <span class="note">/ ${e.en}</span></h2>
+ <div class="facts"><div class="fact"><b>Số hiệu nguyên tử</b>${e.z}</div><div class="fact"><b>Chu kỳ</b>${e.period}</div><div class="fact"><b>Nhóm</b>${e.group}</div><div class="fact"><b>Hóa trị thường gặp</b>${e.valence}</div><div class="fact"><b>Phân loại</b>${e.category==="kim_loai"?"Kim loại":e.category==="phi_kim"?"Phi kim":"Khí hiếm"}</div><div class="fact"><b>Mẹo nhớ</b>${e.symbol} → ${e.name}</div></div>`;
+ $("#modal").classList.add("open");
+}
+$("#close").onclick=()=>$("#modal").classList.remove("open");
+$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("open")};
+$("#search").oninput=renderTable;$("#filter").onchange=renderTable;
+
+$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$$(".section").forEach(x=>x.classList.remove("active"));$("#"+b.dataset.tab).classList.add("active")});
+
+let fi=Number(localStorage.getItem("fi")||0), known=new Set(JSON.parse(localStorage.getItem("known")||"[]"));
+function loadFlash(){
+ const e=elements[fi%elements.length];$("#fcFront").textContent=e.symbol;$("#fcBack").innerHTML=`<b>${e.name}</b><br>Số hiệu: ${e.z}<br>Nhóm ${e.group}, chu kỳ ${e.period}<br>Hóa trị: <b>${e.valence}</b>`;$("#flashcard").classList.remove("flipped");
+ $("#known").textContent=known.size;$("#learning").textContent=Math.max(0,Math.min(118,fi-known.size));$("#remain").textContent=118-known.size;
+}
+$("#flip").onclick=()=>$("#flashcard").classList.toggle("flipped");$("#flashcard").onclick=()=>$("#flashcard").classList.toggle("flipped");
+$("#remember").onclick=()=>{known.add(elements[fi%elements.length].z);localStorage.setItem("known",JSON.stringify([...known]));fi++;localStorage.setItem("fi",fi);loadFlash()};
+$("#again").onclick=()=>{fi++;localStorage.setItem("fi",fi);loadFlash()};
+
+let qi=Number(localStorage.getItem("qi")||0),score=Number(localStorage.getItem("score")||0),streak=0,answered=false;
+function distractors(q){
+ let pool;
+ if(q.answer.length<=2) pool=elements.map(e=>e.symbol); else pool=elements.map(e=>e.name);
+ pool=[...new Set(pool.filter(x=>x!==q.answer))];
+ let seed=qi*17+13; pool.sort((a,b)=>((a.charCodeAt(0)+seed)%97)-((b.charCodeAt(0)+seed)%97));
+ return [q.answer,...pool.slice(0,3)].sort((a,b)=>((a.charCodeAt(0)+qi*7)%19)-((b.charCodeAt(0)+qi*7)%19));
+}
+function loadQ(){
+ if(qi>=questions.length){$("#question").textContent=`Hoàn thành! Em đúng ${score}/100 câu.`;$("#options").innerHTML="";$("#next").style.display="none";$("#explain").textContent=score>=80?"Rất tốt. Hãy ôn lại các nguyên tố còn sai.":"Hãy quay lại Flashcard rồi làm lại để vượt 80 điểm.";return}
+ answered=false;const q=questions[qi];$("#qnum").textContent=`${qi+1}/100`;$("#score").textContent=score;$("#streak").textContent=streak;$("#bar").style.width=(qi+1)+"%";$("#question").textContent=q.q;$("#explain").textContent="";$("#next").style.display="none";
+ $("#options").innerHTML="";distractors(q).forEach(o=>{const b=document.createElement("button");b.className="option";b.textContent=o;b.onclick=()=>answer(b,o,q);$("#options").appendChild(b)});
+}
+function answer(btn,o,q){if(answered)return;answered=true;$$(".option").forEach(b=>{if(b.textContent===q.answer)b.classList.add("correct")});if(o===q.answer){score++;streak++;}else{btn.classList.add("wrong");streak=0;}$("#score").textContent=score;$("#streak").textContent=streak;$("#explain").textContent=q.explain;$("#next").style.display="inline-block";localStorage.setItem("score",score)}
+$("#next").onclick=()=>{qi++;localStorage.setItem("qi",qi);loadQ()};
+
+renderTable();loadFlash();loadQ();
+</script>
+
+<script>
+const socraticQuestions = [{"q": "Một nguyên tử có 8 proton và 10 electron. Nó còn là oxi không?", "options": ["Không, vì p ≠ e", "Có, vì số proton vẫn là 8", "Không, vì có 10 electron", "Chỉ là oxi khi trung hòa"], "correct": 1, "feedback": ["Em đang dùng điều kiện trung hòa để định nghĩa nguyên tố. Nhưng nguyên tố được xác định bởi số proton.", "Đúng. Số proton quyết định nguyên tố; 10 electron chỉ làm hạt mang điện âm.", "Electron không đổi tên nguyên tố. Hãy hỏi: hạt nào quyết định số hiệu nguyên tử?", "Trung hòa chỉ là trạng thái điện tích, không phải điều kiện để một nguyên tố tồn tại."], "follow": "Nếu hạt này có 10 electron và 8 proton, điện tích của nó là bao nhiêu?"}, {"q": "Tại sao Na đứng sau O trong bảng tuần hoàn?", "options": ["Vì Na nặng hơn", "Vì Na có nhiều proton hơn", "Vì Na có nhiều neutron hơn", "Vì Na là kim loại"], "correct": 1, "feedback": ["Khối lượng không phải tiêu chí sắp xếp hiện đại. Hãy nhìn số hiệu nguyên tử.", "Đúng. Bảng tuần hoàn tăng dần theo số proton.", "Neutron có thể đổi giữa các đồng vị nhưng vị trí nguyên tố không đổi.", "Tính kim loại là hệ quả của cấu tạo, không phải quy tắc sắp xếp."], "follow": "Nếu Na có thêm 2 neutron, vị trí của Na có đổi không?"}, {"q": "Hai nguyên tử cùng có 17 proton nhưng khác số neutron. Chúng là gì?", "options": ["Hai nguyên tố khác nhau", "Hai ion khác nhau", "Hai đồng vị của clo", "Hai phân tử clo"], "correct": 2, "feedback": ["Cùng 17 proton nghĩa là cùng một nguyên tố.", "Ion khác nhau ở số electron, còn đề bài thay đổi neutron.", "Đúng. Cùng proton, khác neutron → đồng vị.", "Phân tử cần từ hai nguyên tử liên kết với nhau."], "follow": "Điều gì vẫn giữ nguyên để cả hai đều là clo?"}, {"q": "Nguyên tử trung hòa có 12 proton. Nó có bao nhiêu electron?", "options": ["10", "12", "14", "Không xác định"], "correct": 1, "feedback": ["Nếu chỉ có 10 electron thì điện tích tổng là +2.", "Đúng. Trung hòa nghĩa là điện tích dương và âm cân bằng.", "Nếu có 14 electron thì hạt mang điện -2.", "Đã biết nguyên tử trung hòa nên số electron bằng số proton."], "follow": "Nếu nó mất 2 electron, hạt mới mang điện tích gì?"}, {"q": "Hóa trị II của oxi nói lên điều gì trong hợp chất phổ thông?", "options": ["Oxi có 2 proton", "Oxi thường tạo 2 liên kết", "Oxi có 2 electron", "Oxi thuộc chu kỳ 2"], "correct": 1, "feedback": ["Oxi có 8 proton. Hóa trị không phải số proton.", "Đúng. Hóa trị mô tả khả năng liên kết trong cách học phổ thông.", "Oxi trung hòa có 8 electron, không phải 2.", "Chu kỳ 2 đúng về vị trí nhưng không giải thích hóa trị II."], "follow": "Trong H₂O, hai nguyên tử H thỏa hóa trị II của O như thế nào?"}, {"q": "Vì sao khí hiếm thường có hóa trị 0 trong bài tập cơ bản?", "options": ["Không có electron", "Lớp electron ngoài cùng bền", "Không có proton", "Đều rất nhẹ"], "correct": 1, "feedback": ["Khí hiếm vẫn có electron.", "Đúng. Cấu hình ngoài cùng bền khiến chúng ít tham gia liên kết.", "Không có proton thì không thể là nguyên tử.", "Khối lượng không quyết định trực tiếp khả năng liên kết."], "follow": "He chỉ có 2 electron ngoài cùng nhưng vẫn bền. Điều đó gợi cho em điều gì?"}, {"q": "Trong Al₂O₃, tổng hóa trị dương và âm phải như thế nào?", "options": ["Không cần bằng nhau", "Bằng nhau về độ lớn", "Al luôn lớn hơn", "O luôn lớn hơn"], "correct": 1, "feedback": ["Hợp chất trung hòa đòi hỏi tổng điện tích cân bằng.", "Đúng. 2×III = 3×II = VI.", "Nếu không cân bằng, công thức không trung hòa điện.", "Nếu không cân bằng, công thức không trung hòa điện."], "follow": "Từ Al(III) và O(II), em tự suy ra chỉ số 2 và 3 bằng cách nào?"}, {"q": "Có 0,5 mol phân tử H₂O. Có bao nhiêu mol nguyên tử H?", "options": ["0,5 mol", "1 mol", "1,5 mol", "2 mol"], "correct": 1, "feedback": ["Mỗi phân tử H₂O có 2 H nên số mol H phải gấp đôi số mol H₂O.", "Đúng. 0,5×2 = 1 mol nguyên tử H.", "Em đã cộng 1 thay vì nhân theo chỉ số 2.", "Em đã nhân 4; hãy nhìn đúng chỉ số của H."], "follow": "Cũng lượng nước đó có bao nhiêu mol nguyên tử O?"}, {"q": "Phân tử khối của CO₂ là 44. Vì sao không phải 28?", "options": ["Vì phải tính 12 + 16×2", "Vì O nặng hơn C", "Vì có 3 nguyên tố", "Vì CO₂ là khí"], "correct": 0, "feedback": ["Đúng. Chỉ số 2 buộc ta tính hai nguyên tử O.", "O nặng hơn C là đúng nhưng chưa đủ để ra kết quả.", "CO₂ có 3 nguyên tử nhưng chỉ có 2 loại nguyên tố.", "Trạng thái khí không quyết định phân tử khối."], "follow": "Nếu là CO, phân tử khối thay đổi thế nào?"}, {"q": "Có thể dùng m = n×M khi chưa biết chất là gì không?", "options": ["Luôn luôn được", "Không, vì cần M của chất", "Chỉ cần biết số proton", "Chỉ cần biết thể tích"], "correct": 1, "feedback": ["Muốn tính m, em cần cả n và M.", "Đúng. Không biết chất thì chưa xác định được khối lượng mol M.", "Số proton chỉ nhận dạng nguyên tố, chưa đủ cho hợp chất.", "Thể tích đôi khi giúp tìm n của khí, nhưng vẫn cần M để tính m."], "follow": "Nếu biết 0,5 mol CO₂, em cần tính đại lượng nào trước khối lượng?"}, {"q": "Khi tính Mᵣ(Ca(OH)₂), vì sao O và H đều phải nhân 2?", "options": ["Vì Ca có hóa trị II", "Vì chỉ số 2 ngoài ngoặc áp dụng cho cả nhóm OH", "Vì có hai loại nguyên tố", "Vì O và H đều nhẹ"], "correct": 1, "feedback": ["Hóa trị II giải thích công thức, nhưng thao tác tính đến từ dấu ngoặc và chỉ số.", "Đúng. Chỉ số ngoài ngoặc nhân mọi nguyên tử trong ngoặc.", "Số loại nguyên tố không quyết định hệ số.", "Khối lượng nặng hay nhẹ không liên quan đến quy tắc ngoặc."], "follow": "Vậy Ca(OH)₂ có tổng cộng bao nhiêu nguyên tử?"}, {"q": "Một bạn nói: 'Fe có hóa trị III nên Fe chỉ có thể tạo Fe₂O₃'. Sai ở đâu?", "options": ["Fe không có hóa trị III", "Fe còn thường có hóa trị II", "O không có hóa trị II", "Fe₂O₃ không tồn tại"], "correct": 1, "feedback": ["Fe thực sự có hóa trị III.", "Đúng. Fe thường gặp hóa trị II và III, nên còn có FeO.", "O thường có hóa trị II.", "Fe₂O₃ là hợp chất có thật trong chương trình."], "follow": "Nếu Fe hóa trị II kết hợp với O hóa trị II, công thức tối giản là gì?"}];
+const calcProblems = [{"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của H là bao nhiêu?", "answer": 1, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(H) = 1."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của C là bao nhiêu?", "answer": 12, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(C) = 12."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của N là bao nhiêu?", "answer": 14, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(N) = 14."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của O là bao nhiêu?", "answer": 16, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(O) = 16."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Na là bao nhiêu?", "answer": 23, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Na) = 23."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Mg là bao nhiêu?", "answer": 24, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Mg) = 24."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Al là bao nhiêu?", "answer": 27, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Al) = 27."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của S là bao nhiêu?", "answer": 32, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(S) = 32."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Cl là bao nhiêu?", "answer": 35.5, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Cl) = 35.5."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của K là bao nhiêu?", "answer": 39, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(K) = 39."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Ca là bao nhiêu?", "answer": 40, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Ca) = 40."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Fe là bao nhiêu?", "answer": 56, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Fe) = 56."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Cu là bao nhiêu?", "answer": 64, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Cu) = 64."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Zn là bao nhiêu?", "answer": 65, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Zn) = 65."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Ag là bao nhiêu?", "answer": 108, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Ag) = 108."}, {"type": "Nguyên tử khối", "q": "Nguyên tử khối gần đúng của Ba là bao nhiêu?", "answer": 137, "unit": "u", "formula": "Tra bảng nguyên tử khối", "explain": "Trong bài tập phổ thông: Aᵣ(Ba) = 137."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Fe nặng gấp bao nhiêu lần nguyên tử O? Làm tròn 2 chữ số.", "answer": 3.5, "unit": "lần", "formula": "Aᵣ(Fe) / Aᵣ(O)", "explain": "56 / 16 = 3.5 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Cu nặng gấp bao nhiêu lần nguyên tử C? Làm tròn 2 chữ số.", "answer": 5.33, "unit": "lần", "formula": "Aᵣ(Cu) / Aᵣ(C)", "explain": "64 / 12 = 5.33 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Ca nặng gấp bao nhiêu lần nguyên tử H? Làm tròn 2 chữ số.", "answer": 40.0, "unit": "lần", "formula": "Aᵣ(Ca) / Aᵣ(H)", "explain": "40 / 1 = 40.0 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Cl nặng gấp bao nhiêu lần nguyên tử Na? Làm tròn 2 chữ số.", "answer": 1.54, "unit": "lần", "formula": "Aᵣ(Cl) / Aᵣ(Na)", "explain": "35.5 / 23 = 1.54 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Ba nặng gấp bao nhiêu lần nguyên tử O? Làm tròn 2 chữ số.", "answer": 8.56, "unit": "lần", "formula": "Aᵣ(Ba) / Aᵣ(O)", "explain": "137 / 16 = 8.56 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Ag nặng gấp bao nhiêu lần nguyên tử H? Làm tròn 2 chữ số.", "answer": 108.0, "unit": "lần", "formula": "Aᵣ(Ag) / Aᵣ(H)", "explain": "108 / 1 = 108.0 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Zn nặng gấp bao nhiêu lần nguyên tử C? Làm tròn 2 chữ số.", "answer": 5.42, "unit": "lần", "formula": "Aᵣ(Zn) / Aᵣ(C)", "explain": "65 / 12 = 5.42 lần."}, {"type": "So sánh nguyên tử khối", "q": "Nguyên tử Mg nặng gấp bao nhiêu lần nguyên tử H? Làm tròn 2 chữ số.", "answer": 24.0, "unit": "lần", "formula": "Aᵣ(Mg) / Aᵣ(H)", "explain": "24 / 1 = 24.0 lần."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của H₂O.", "answer": 18, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(H₂O) = 1×2 + 16×1 = 18."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của CO₂.", "answer": 44, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(CO₂) = 12×1 + 16×2 = 44."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của NH₃.", "answer": 17, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(NH₃) = 14×1 + 1×3 = 17."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của CH₄.", "answer": 16, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(CH₄) = 12×1 + 1×4 = 16."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của NaCl.", "answer": 58.5, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(NaCl) = 23×1 + 35.5×1 = 58.5."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của CaCO₃.", "answer": 100, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(CaCO₃) = 40×1 + 12×1 + 16×3 = 100."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của H₂SO₄.", "answer": 98, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(H₂SO₄) = 1×2 + 32×1 + 16×4 = 98."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của HNO₃.", "answer": 63, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(HNO₃) = 1×1 + 14×1 + 16×3 = 63."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của NaOH.", "answer": 40, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(NaOH) = 23×1 + 16×1 + 1×1 = 40."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của Ca(OH)₂.", "answer": 74, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(Ca(OH)₂) = 40×1 + 16×2 + 1×2 = 74."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của Al₂O₃.", "answer": 102, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(Al₂O₃) = 27×2 + 16×3 = 102."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của Fe₂O₃.", "answer": 160, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(Fe₂O₃) = 56×2 + 16×3 = 160."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của CuO.", "answer": 80, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(CuO) = 64×1 + 16×1 = 80."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của MgO.", "answer": 40, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(MgO) = 24×1 + 16×1 = 40."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của KCl.", "answer": 74.5, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(KCl) = 39×1 + 35.5×1 = 74.5."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của BaSO₄.", "answer": 233, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(BaSO₄) = 137×1 + 32×1 + 16×4 = 233."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của Na₂CO₃.", "answer": 106, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(Na₂CO₃) = 23×2 + 12×1 + 16×3 = 106."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của C₂H₅OH.", "answer": 46, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(C₂H₅OH) = 12×2 + 1×6 + 16×1 = 46."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của C₆H₁₂O₆.", "answer": 180, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(C₆H₁₂O₆) = 12×6 + 1×12 + 16×6 = 180."}, {"type": "Phân tử khối", "q": "Tính phân tử khối Mᵣ của SO₂.", "answer": 64, "unit": "u", "formula": "Mᵣ = Σ(Aᵣ × chỉ số)", "explain": "Mᵣ(SO₂) = 32×1 + 16×2 = 64."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.1 mol H₂O.", "answer": 1.8, "unit": "g", "formula": "m = n × M", "explain": "M(H₂O) = 18 g/mol; m = 0.1 × 18 = 1.8 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.2 mol CO₂.", "answer": 8.8, "unit": "g", "formula": "m = n × M", "explain": "M(CO₂) = 44 g/mol; m = 0.2 × 44 = 8.8 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.25 mol NH₃.", "answer": 4.25, "unit": "g", "formula": "m = n × M", "explain": "M(NH₃) = 17 g/mol; m = 0.25 × 17 = 4.25 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.5 mol CH₄.", "answer": 8.0, "unit": "g", "formula": "m = n × M", "explain": "M(CH₄) = 16 g/mol; m = 0.5 × 16 = 8.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.75 mol NaCl.", "answer": 43.875, "unit": "g", "formula": "m = n × M", "explain": "M(NaCl) = 58.5 g/mol; m = 0.75 × 58.5 = 43.875 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 1 mol CaCO₃.", "answer": 100, "unit": "g", "formula": "m = n × M", "explain": "M(CaCO₃) = 100 g/mol; m = 1 × 100 = 100 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 1.5 mol H₂SO₄.", "answer": 147.0, "unit": "g", "formula": "m = n × M", "explain": "M(H₂SO₄) = 98 g/mol; m = 1.5 × 98 = 147.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 2 mol HNO₃.", "answer": 126, "unit": "g", "formula": "m = n × M", "explain": "M(HNO₃) = 63 g/mol; m = 2 × 63 = 126 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 2.5 mol NaOH.", "answer": 100.0, "unit": "g", "formula": "m = n × M", "explain": "M(NaOH) = 40 g/mol; m = 2.5 × 40 = 100.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 3 mol Ca(OH)₂.", "answer": 222, "unit": "g", "formula": "m = n × M", "explain": "M(Ca(OH)₂) = 74 g/mol; m = 3 × 74 = 222 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.1 mol Al₂O₃.", "answer": 10.2, "unit": "g", "formula": "m = n × M", "explain": "M(Al₂O₃) = 102 g/mol; m = 0.1 × 102 = 10.2 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.2 mol Fe₂O₃.", "answer": 32.0, "unit": "g", "formula": "m = n × M", "explain": "M(Fe₂O₃) = 160 g/mol; m = 0.2 × 160 = 32.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.25 mol CuO.", "answer": 20.0, "unit": "g", "formula": "m = n × M", "explain": "M(CuO) = 80 g/mol; m = 0.25 × 80 = 20.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.5 mol MgO.", "answer": 20.0, "unit": "g", "formula": "m = n × M", "explain": "M(MgO) = 40 g/mol; m = 0.5 × 40 = 20.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 0.75 mol KCl.", "answer": 55.875, "unit": "g", "formula": "m = n × M", "explain": "M(KCl) = 74.5 g/mol; m = 0.75 × 74.5 = 55.875 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 1 mol BaSO₄.", "answer": 233, "unit": "g", "formula": "m = n × M", "explain": "M(BaSO₄) = 233 g/mol; m = 1 × 233 = 233 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 1.5 mol Na₂CO₃.", "answer": 159.0, "unit": "g", "formula": "m = n × M", "explain": "M(Na₂CO₃) = 106 g/mol; m = 1.5 × 106 = 159.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 2 mol C₂H₅OH.", "answer": 92, "unit": "g", "formula": "m = n × M", "explain": "M(C₂H₅OH) = 46 g/mol; m = 2 × 46 = 92 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 2.5 mol C₆H₁₂O₆.", "answer": 450.0, "unit": "g", "formula": "m = n × M", "explain": "M(C₆H₁₂O₆) = 180 g/mol; m = 2.5 × 180 = 450.0 g."}, {"type": "Khối lượng chất", "q": "Tính khối lượng của 3 mol SO₂.", "answer": 192, "unit": "g", "formula": "m = n × M", "explain": "M(SO₂) = 64 g/mol; m = 3 × 64 = 192 g."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 1.8 g H₂O?", "answer": 0.1, "unit": "mol", "formula": "n = m / M", "explain": "M(H₂O) = 18 g/mol; n = 1.8/18 = 0.1 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 8.8 g CO₂?", "answer": 0.2, "unit": "mol", "formula": "n = m / M", "explain": "M(CO₂) = 44 g/mol; n = 8.8/44 = 0.2 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 4.25 g NH₃?", "answer": 0.25, "unit": "mol", "formula": "n = m / M", "explain": "M(NH₃) = 17 g/mol; n = 4.25/17 = 0.25 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 8.0 g CH₄?", "answer": 0.5, "unit": "mol", "formula": "n = m / M", "explain": "M(CH₄) = 16 g/mol; n = 8.0/16 = 0.5 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 58.5 g NaCl?", "answer": 1, "unit": "mol", "formula": "n = m / M", "explain": "M(NaCl) = 58.5 g/mol; n = 58.5/58.5 = 1 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 150.0 g CaCO₃?", "answer": 1.5, "unit": "mol", "formula": "n = m / M", "explain": "M(CaCO₃) = 100 g/mol; n = 150.0/100 = 1.5 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 9.8 g H₂SO₄?", "answer": 0.1, "unit": "mol", "formula": "n = m / M", "explain": "M(H₂SO₄) = 98 g/mol; n = 9.8/98 = 0.1 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 12.6 g HNO₃?", "answer": 0.2, "unit": "mol", "formula": "n = m / M", "explain": "M(HNO₃) = 63 g/mol; n = 12.6/63 = 0.2 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 10.0 g NaOH?", "answer": 0.25, "unit": "mol", "formula": "n = m / M", "explain": "M(NaOH) = 40 g/mol; n = 10.0/40 = 0.25 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 37.0 g Ca(OH)₂?", "answer": 0.5, "unit": "mol", "formula": "n = m / M", "explain": "M(Ca(OH)₂) = 74 g/mol; n = 37.0/74 = 0.5 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 102 g Al₂O₃?", "answer": 1, "unit": "mol", "formula": "n = m / M", "explain": "M(Al₂O₃) = 102 g/mol; n = 102/102 = 1 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 240.0 g Fe₂O₃?", "answer": 1.5, "unit": "mol", "formula": "n = m / M", "explain": "M(Fe₂O₃) = 160 g/mol; n = 240.0/160 = 1.5 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 8.0 g CuO?", "answer": 0.1, "unit": "mol", "formula": "n = m / M", "explain": "M(CuO) = 80 g/mol; n = 8.0/80 = 0.1 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 8.0 g MgO?", "answer": 0.2, "unit": "mol", "formula": "n = m / M", "explain": "M(MgO) = 40 g/mol; n = 8.0/40 = 0.2 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 18.625 g KCl?", "answer": 0.25, "unit": "mol", "formula": "n = m / M", "explain": "M(KCl) = 74.5 g/mol; n = 18.625/74.5 = 0.25 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 116.5 g BaSO₄?", "answer": 0.5, "unit": "mol", "formula": "n = m / M", "explain": "M(BaSO₄) = 233 g/mol; n = 116.5/233 = 0.5 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 106 g Na₂CO₃?", "answer": 1, "unit": "mol", "formula": "n = m / M", "explain": "M(Na₂CO₃) = 106 g/mol; n = 106/106 = 1 mol."}, {"type": "Số mol", "q": "Có bao nhiêu mol trong 69.0 g C₂H₅OH?", "answer": 1.5, "unit": "mol", "formula": "n = m / M", "explain": "M(C₂H₅OH) = 46 g/mol; n = 69.0/46 = 1.5 mol."}, {"type": "Số nguyên tử", "q": "Trong 0.1 mol H₂O có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 1.807, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử H₂O có 3 nguyên tử; N = 0.1 × 6,022 × 3 = 1.807 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.2 mol CO₂ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 3.613, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử CO₂ có 3 nguyên tử; N = 0.2 × 6,022 × 3 = 3.613 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.5 mol NH₃ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 12.044, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử NH₃ có 4 nguyên tử; N = 0.5 × 6,022 × 4 = 12.044 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 1 mol CH₄ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 30.11, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử CH₄ có 5 nguyên tử; N = 1 × 6,022 × 5 = 30.11 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 1.5 mol NaCl có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 18.066, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử NaCl có 2 nguyên tử; N = 1.5 × 6,022 × 2 = 18.066 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 2 mol CaCO₃ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 60.22, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử CaCO₃ có 5 nguyên tử; N = 2 × 6,022 × 5 = 60.22 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.1 mol H₂SO₄ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 4.215, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử H₂SO₄ có 7 nguyên tử; N = 0.1 × 6,022 × 7 = 4.215 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.2 mol HNO₃ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 6.022, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử HNO₃ có 5 nguyên tử; N = 0.2 × 6,022 × 5 = 6.022 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.5 mol NaOH có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 9.033, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử NaOH có 3 nguyên tử; N = 0.5 × 6,022 × 3 = 9.033 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 1 mol Ca(OH)₂ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 30.11, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử Ca(OH)₂ có 5 nguyên tử; N = 1 × 6,022 × 5 = 30.11 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 1.5 mol Al₂O₃ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 45.165, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử Al₂O₃ có 5 nguyên tử; N = 1.5 × 6,022 × 5 = 45.165 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 2 mol Fe₂O₃ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 60.22, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử Fe₂O₃ có 5 nguyên tử; N = 2 × 6,022 × 5 = 60.22 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.1 mol CuO có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 1.204, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử CuO có 2 nguyên tử; N = 0.1 × 6,022 × 2 = 1.204 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.2 mol MgO có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 2.409, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử MgO có 2 nguyên tử; N = 0.2 × 6,022 × 2 = 2.409 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 0.5 mol KCl có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 6.022, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử KCl có 2 nguyên tử; N = 0.5 × 6,022 × 2 = 6.022 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 1 mol BaSO₄ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 36.132, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử BaSO₄ có 6 nguyên tử; N = 1 × 6,022 × 6 = 36.132 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 1.5 mol Na₂CO₃ có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 54.198, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử Na₂CO₃ có 6 nguyên tử; N = 1.5 × 6,022 × 6 = 54.198 ×10²³ nguyên tử."}, {"type": "Số nguyên tử", "q": "Trong 2 mol C₂H₅OH có tổng cộng bao nhiêu nguyên tử? Nhập hệ số trước ×10²³.", "answer": 108.396, "unit": "×10²³ nguyên tử", "formula": "N nguyên tử = n × Nₐ × tổng số nguyên tử trong 1 phân tử", "explain": "Mỗi phân tử C₂H₅OH có 9 nguyên tử; N = 2 × 6,022 × 9 = 108.396 ×10²³ nguyên tử."}];
+
+let si = Number(localStorage.getItem("si") || 0);
+let sscore = Number(localStorage.getItem("sscore") || 0);
+let sanswered = false;
+
+function sLevel() {
+  const ratio = si ? sscore/si : 0;
+  if(si < 3) return "Khởi động";
+  if(ratio >= .85) return "Suy luận tốt";
+  if(ratio >= .6) return "Đang tiến bộ";
+  return "Cần đào sâu";
+}
+function loadSocratic() {
+  if(si >= socraticQuestions.length) {
+    $("#squestion").textContent = `Hoàn thành ${socraticQuestions.length} câu Socrates. Em đúng ${sscore} câu.`;
+    $("#soptions").innerHTML = "";
+    $("#sfeedback").style.display = "block";
+    $("#sfeedback").className = "feedback-card good";
+    $("#sfeedback").innerHTML = sscore >= 10
+      ? "Em đã phân biệt khá chắc proton, electron, hóa trị và công thức tính."
+      : "Hãy làm lại. Mỗi lỗi sai cho thấy một giả định chưa được kiểm tra.";
+    $("#snext").style.display = "none";
+    return;
+  }
+  sanswered = false;
+  const q = socraticQuestions[si];
+  $("#snum").textContent = `${si+1}/${socraticQuestions.length}`;
+  $("#sscore").textContent = sscore;
+  $("#slevel").textContent = sLevel();
+  $("#sbar").style.width = `${Math.round((si+1)/socraticQuestions.length*100)}%`;
+  $("#squestion").textContent = q.q;
+  $("#soptions").innerHTML = "";
+  $("#sfeedback").style.display = "none";
+  $("#snext").style.display = "none";
+  q.options.forEach((o, idx) => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.textContent = o;
+    b.onclick = () => answerSocratic(b, idx, q);
+    $("#soptions").appendChild(b);
+  });
+}
+function answerSocratic(btn, idx, q) {
+  if(sanswered) return;
+  sanswered = true;
+  const good = idx === q.correct;
+  if(good) sscore++;
+  $$("#soptions .option").forEach((b, i) => {
+    if(i === q.correct) b.classList.add("correct");
+  });
+  if(!good) btn.classList.add("wrong");
+  $("#sscore").textContent = sscore;
+  $("#slevel").textContent = sLevel();
+  $("#sfeedback").style.display = "block";
+  $("#sfeedback").className = "feedback-card " + (good ? "good" : "bad");
+  $("#sfeedback").innerHTML =
+    `<strong>${good ? "Lập luận đúng." : "Điểm mù trong lập luận:"}</strong><br>${q.feedback[idx]}` +
+    `<div class="follow-up">Câu hỏi tiếp: ${q.follow}</div>`;
+  $("#snext").style.display = "inline-block";
+  localStorage.setItem("sscore", sscore);
+}
+$("#snext").onclick = () => {
+  si++;
+  localStorage.setItem("si", si);
+  loadSocratic();
+};
+
+let ci = Number(localStorage.getItem("ci") || 0);
+let cdone = new Set(JSON.parse(localStorage.getItem("cdone") || "[]"));
+let cfiltered = calcProblems.map((_,i)=>i);
+
+function updateCalcProgress() {
+  const pct = Math.round(cdone.size);
+  $("#canswered").textContent = cdone.size;
+  $("#cpercent").textContent = pct + "%";
+  $("#cring").style.background = `conic-gradient(#22d3ee ${pct}%, #19334d ${pct}%)`;
+}
+function rebuildFilter() {
+  const type = $("#ctype").value;
+  cfiltered = calcProblems.map((p,i)=>({p,i})).filter(x=>type==="all" || x.p.type===type).map(x=>x.i);
+  ci = 0;
+  loadCalc();
+}
+function loadCalc() {
+  if(!cfiltered.length) return;
+  ci = Math.max(0, Math.min(ci, cfiltered.length-1));
+  const realIndex = cfiltered[ci];
+  const p = calcProblems[realIndex];
+  $("#ctag").textContent = p.type;
+  $("#cnum").textContent = `Bài ${realIndex+1}/100`;
+  $("#cquestion").textContent = p.q;
+  $("#cunit").textContent = p.unit;
+  $("#canswer").value = "";
+  $("#cfeedback").style.display = "none";
+  updateCalcProgress();
+  localStorage.setItem("ci", ci);
+}
+function checkCalc() {
+  const realIndex = cfiltered[ci];
+  const p = calcProblems[realIndex];
+  const raw = $("#canswer").value.trim();
+  const val = Number(raw);
+  if(raw === "" || Number.isNaN(val)) {
+    $("#cfeedback").style.display = "block";
+    $("#cfeedback").className = "feedback-card bad";
+    $("#cfeedback").innerHTML = "Em chưa nhập một đáp án số.";
+    return;
+  }
+  const tolerance = Math.max(0.001, Math.abs(p.answer)*0.005);
+  const good = Math.abs(val - p.answer) <= tolerance;
+  cdone.add(realIndex);
+  localStorage.setItem("cdone", JSON.stringify([...cdone]));
+  $("#cfeedback").style.display = "block";
+  $("#cfeedback").className = "feedback-card " + (good ? "good" : "bad");
+  $("#cfeedback").innerHTML = good
+    ? `<strong>Đúng.</strong><br>${p.explain}`
+    : `<strong>Chưa đúng.</strong><br>Công thức cần dùng: <b>${p.formula}</b><br>${p.explain}`;
+  updateCalcProgress();
+}
+$("#ccheck").onclick = checkCalc;
+$("#canswer").addEventListener("keydown", e => { if(e.key==="Enter") checkCalc(); });
+$("#cnext").onclick = () => { ci=(ci+1)%cfiltered.length; loadCalc(); };
+$("#cprev").onclick = () => { ci=(ci-1+cfiltered.length)%cfiltered.length; loadCalc(); };
+$("#crandom").onclick = () => { ci=Math.floor(Math.random()*cfiltered.length); loadCalc(); };
+$("#ctype").onchange = rebuildFilter;
+$("#creset").onclick = () => {
+  cdone = new Set();
+  ci = 0;
+  localStorage.removeItem("cdone");
+  localStorage.removeItem("ci");
+  loadCalc();
+};
+
+loadSocratic();
+loadCalc();
+</script>
+
+
+<script>
+document.querySelectorAll(".memory-choice").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const box=document.getElementById("memoryAnswer");
+    const value=btn.dataset.answer;
+    box.style.display="block";
+    box.innerHTML=value==="15"
+      ? "<b>Đúng.</b> P nằm ở vị trí thứ 15 trong dãy 20 nguyên tố đầu tiên."
+      : "<b>Chưa đúng.</b> Nhẩm câu 2: Nang 11, Mang 12, Al-si 13–14, Pháp 15 → P có Z = 15.";
+  });
+});
+</script>
+
+
+<script>
+document.querySelectorAll(".trend-tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".trend-tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".trend-panel").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("trend-"+btn.dataset.trend).classList.add("active");
+  });
+});
+document.querySelectorAll(".trend-choice").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const box=document.getElementById("trendAnswer");
+    const good=btn.dataset.correct==="true";
+    box.className="trend-answer "+(good?"good":"bad");
+    box.innerHTML=good
+      ? "<b>Đúng.</b> Trong một chu kỳ, bán kính giảm từ trái sang phải nên Na lớn nhất."
+      : "<b>Chưa đúng.</b> Hãy nhớ: trong một chu kỳ, đi từ trái sang phải thì bán kính nguyên tử giảm.";
+  });
+});
+</script>
+
+
+<script>
+const memoryThinkingQuestions = [{"q": "Trong 20 nguyên tố đầu tiên, H có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["1", "1", "2", "3"], "answer": "1", "explain": "H đứng ở vị trí thứ 1 nên Z = 1. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, He có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["2", "1", "3", "4"], "answer": "2", "explain": "He đứng ở vị trí thứ 2 nên Z = 2. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Li có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["3", "2", "4", "5"], "answer": "3", "explain": "Li đứng ở vị trí thứ 3 nên Z = 3. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Be có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["4", "3", "5", "6"], "answer": "4", "explain": "Be đứng ở vị trí thứ 4 nên Z = 4. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, B có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["5", "4", "6", "7"], "answer": "5", "explain": "B đứng ở vị trí thứ 5 nên Z = 5. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, C có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["6", "5", "7", "8"], "answer": "6", "explain": "C đứng ở vị trí thứ 6 nên Z = 6. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, N có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["7", "6", "8", "9"], "answer": "7", "explain": "N đứng ở vị trí thứ 7 nên Z = 7. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, O có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["8", "7", "9", "10"], "answer": "8", "explain": "O đứng ở vị trí thứ 8 nên Z = 8. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, F có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["9", "8", "10", "11"], "answer": "9", "explain": "F đứng ở vị trí thứ 9 nên Z = 9. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Ne có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["10", "9", "11", "12"], "answer": "10", "explain": "Ne đứng ở vị trí thứ 10 nên Z = 10. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Na có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["11", "10", "12", "13"], "answer": "11", "explain": "Na đứng ở vị trí thứ 11 nên Z = 11. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Mg có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["12", "11", "13", "14"], "answer": "12", "explain": "Mg đứng ở vị trí thứ 12 nên Z = 12. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Al có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["13", "12", "14", "15"], "answer": "13", "explain": "Al đứng ở vị trí thứ 13 nên Z = 13. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Si có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["14", "13", "15", "16"], "answer": "14", "explain": "Si đứng ở vị trí thứ 14 nên Z = 14. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, P có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["15", "14", "16", "17"], "answer": "15", "explain": "P đứng ở vị trí thứ 15 nên Z = 15. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, S có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["16", "15", "17", "18"], "answer": "16", "explain": "S đứng ở vị trí thứ 16 nên Z = 16. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Cl có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["17", "16", "18", "19"], "answer": "17", "explain": "Cl đứng ở vị trí thứ 17 nên Z = 17. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Ar có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["18", "17", "19", "20"], "answer": "18", "explain": "Ar đứng ở vị trí thứ 18 nên Z = 18. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, K có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["19", "18", "20", "17"], "answer": "19", "explain": "K đứng ở vị trí thứ 19 nên Z = 19. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Trong 20 nguyên tố đầu tiên, Ca có số hiệu nguyên tử Z bằng bao nhiêu?", "options": ["20", "19", "20", "18"], "answer": "20", "explain": "Ca đứng ở vị trí thứ 20 nên Z = 20. Hãy nhẩm theo đúng thứ tự của câu thần chú."}, {"q": "Na thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IA", "explain": "Na nằm trong dãy ghi nhớ của nhóm IA: Li, Na, K, Rb, Cs, Fr."}, {"q": "K thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IA", "explain": "K nằm trong dãy ghi nhớ của nhóm IA: Li, Na, K, Rb, Cs, Fr."}, {"q": "Cs thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IA", "explain": "Cs nằm trong dãy ghi nhớ của nhóm IA: Li, Na, K, Rb, Cs, Fr."}, {"q": "Mg thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IIA", "explain": "Mg nằm trong dãy ghi nhớ của nhóm IIA: Be, Mg, Ca, Sr, Ba, Ra."}, {"q": "Ca thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IIA", "explain": "Ca nằm trong dãy ghi nhớ của nhóm IIA: Be, Mg, Ca, Sr, Ba, Ra."}, {"q": "Ba thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IIA", "explain": "Ba nằm trong dãy ghi nhớ của nhóm IIA: Be, Mg, Ca, Sr, Ba, Ra."}, {"q": "Cl thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIA", "explain": "Cl nằm trong dãy ghi nhớ của nhóm VIIA: F, Cl, Br, I, At."}, {"q": "Br thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIA", "explain": "Br nằm trong dãy ghi nhớ của nhóm VIIA: F, Cl, Br, I, At."}, {"q": "I thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIA", "explain": "I nằm trong dãy ghi nhớ của nhóm VIIA: F, Cl, Br, I, At."}, {"q": "Ne thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIIA", "explain": "Ne nằm trong dãy ghi nhớ của nhóm VIIIA: He, Ne, Ar, Kr, Xe, Rn."}, {"q": "Ar thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIIA", "explain": "Ar nằm trong dãy ghi nhớ của nhóm VIIIA: He, Ne, Ar, Kr, Xe, Rn."}, {"q": "Xe thuộc nhóm A trọng tâm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIIA", "explain": "Xe nằm trong dãy ghi nhớ của nhóm VIIIA: He, Ne, Ar, Kr, Xe, Rn."}, {"q": "“Học He-ly Bê Bà Cằn Nhằn Ông Fải Né” dùng để nhớ dãy nào?", "options": ["H đến Ne", "Na đến Ca", "Li đến Fr", "F đến At"], "answer": "H đến Ne", "explain": "Câu này chứa 10 nguyên tố đầu tiên: H, He, Li, Be, B, C, N, O, F, Ne."}, {"q": "“Nang Mang Al-si Pháp Sang Clo Anh Không Cả” bắt đầu bằng nguyên tố nào?", "options": ["Na", "Mg", "Al", "Si"], "answer": "Na", "explain": "“Nang” gợi Na, là nguyên tố số 11."}, {"q": "Trong câu thần chú thứ hai, “Pháp” gợi nguyên tố nào?", "options": ["P", "S", "Cl", "Ar"], "answer": "P", "explain": "“Pháp” gợi P, có Z = 15."}, {"q": "Trong câu thần chú thứ hai, “Clo” ứng với nguyên tố nào?", "options": ["Cl", "C", "Ca", "Cr"], "answer": "Cl", "explain": "“Clo” ứng với Cl, Z = 17."}, {"q": "“Li Na Không Rời Cậu Frăng” dùng để nhớ nhóm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IA", "explain": "Đây là dãy Li, Na, K, Rb, Cs, Fr của nhóm IA."}, {"q": "“Bé Mang Cá Sang Bà Rán” dùng để nhớ nhóm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "IIA", "explain": "Đây là Be, Mg, Ca, Sr, Ba, Ra của nhóm IIA."}, {"q": "“Fải Chi Bé Yêu Anh” dùng để nhớ nhóm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIA", "explain": "Đây là F, Cl, Br, I, At của nhóm VIIA."}, {"q": "“Hé Nhìn Anh Không Xót Ruột” dùng để nhớ nhóm nào?", "options": ["IA", "IIA", "VIIA", "VIIIA"], "answer": "VIIIA", "explain": "Đây là He, Ne, Ar, Kr, Xe, Rn của nhóm VIIIA."}, {"q": "Biết P có Z = 15, cấu hình electron nào đúng?", "options": ["1s² 2s² 2p⁶ 3s² 3p³", "1s² 2s² 2p⁶ 3s² 3p⁵", "1s² 2s² 2p⁶ 3s¹", "1s² 2s² 2p⁶ 3s² 3p¹"], "answer": "1s² 2s² 2p⁶ 3s² 3p³", "explain": "P có 15 electron: 2 + 2 + 6 + 2 + 3 = 15."}, {"q": "Nguyên tố nào đứng ngay sau Na trong dãy 20 nguyên tố đầu tiên?", "options": ["Mg", "Al", "K", "Ca"], "answer": "Mg", "explain": "Na có Z = 11, nguyên tố tiếp theo Z = 12 là Mg."}, {"q": "Nguyên tố nào đứng ngay trước Ar?", "options": ["Cl", "S", "K", "Ne"], "answer": "Cl", "explain": "Ar có Z = 18, ngay trước là Cl có Z = 17."}, {"q": "Nếu nhớ được “Al-si” là 13–14, nguyên tố nào có Z = 14?", "options": ["Al", "Si", "P", "S"], "answer": "Si", "explain": "Al là 13, Si là 14."}, {"q": "Trong nhóm VIIA, nguyên tố nào đứng cao nhất trong bảng tuần hoàn?", "options": ["F", "Cl", "Br", "I"], "answer": "F", "explain": "Trong dãy F, Cl, Br, I, At thì F ở trên cùng."}, {"q": "Trong nhóm IA, nguyên tố nào trong dãy ghi nhớ có Z = 19?", "options": ["Li", "Na", "K", "Rb"], "answer": "K", "explain": "K là nguyên tố thứ 19."}, {"q": "Trong 20 nguyên tố đầu tiên, nguyên tố khí hiếm thứ hai là gì?", "options": ["He", "Ne", "Ar", "Kr"], "answer": "Ne", "explain": "Khí hiếm trong 20 nguyên tố đầu tiên lần lượt là He, Ne, Ar."}, {"q": "Trong 20 nguyên tố đầu tiên, nguyên tố kim loại kiềm thổ thứ ba là gì?", "options": ["Be", "Mg", "Ca", "Sr"], "answer": "Ca", "explain": "Trong 20 nguyên tố đầu: Be, Mg, Ca."}, {"q": "Đọc to “Sodium” giúp liên kết với ký hiệu nào?", "options": ["Na", "S", "N", "Si"], "answer": "Na", "explain": "Sodium là tên tiếng Anh của Na."}, {"q": "Đọc to “Chlorine” giúp liên kết với ký hiệu nào?", "options": ["C", "Cl", "Cr", "Ca"], "answer": "Cl", "explain": "Chlorine là tên tiếng Anh của Cl."}];
+const trendThinkingQuestions = [{"q": "Trong một chu kỳ, bán kính nguyên tử biến đổi thế nào từ trái sang phải?", "options": ["Tăng", "Giảm", "Không đổi", "Tăng rồi giảm"], "answer": "Giảm", "explain": "Điện tích hạt nhân hiệu dụng tăng làm electron bị hút gần hạt nhân hơn."}, {"q": "Trong một nhóm, bán kính nguyên tử biến đổi thế nào từ trên xuống dưới?", "options": ["Tăng", "Giảm", "Không đổi", "Giảm rồi tăng"], "answer": "Tăng", "explain": "Có thêm lớp electron nên bán kính tăng."}, {"q": "Trong chu kỳ 3, nguyên tử nào có bán kính lớn nhất?", "options": ["Na", "Mg", "Al", "Cl"], "answer": "Na", "explain": "Trong một chu kỳ, bán kính giảm từ trái sang phải."}, {"q": "Trong chu kỳ 3, nguyên tử nào có bán kính nhỏ nhất trong các lựa chọn?", "options": ["Na", "Mg", "S", "Cl"], "answer": "Cl", "explain": "Cl nằm xa về bên phải nên có bán kính nhỏ hơn."}, {"q": "Trong nhóm IA, nguyên tử nào có bán kính lớn hơn?", "options": ["Li", "Na", "K", "Không xác định"], "answer": "K", "explain": "Đi xuống nhóm IA, bán kính tăng: Li < Na < K."}, {"q": "So sánh R(Mg) và R(Ca), đại lượng nào lớn hơn?", "options": ["R(Mg)", "R(Ca)", "Bằng nhau", "Không so sánh được"], "answer": "R(Ca)", "explain": "Ca nằm dưới Mg trong nhóm IIA nên có nhiều lớp electron hơn."}, {"q": "So sánh R(Na) và R(Cl), đại lượng nào lớn hơn?", "options": ["R(Na)", "R(Cl)", "Bằng nhau", "Không so sánh được"], "answer": "R(Na)", "explain": "Cùng chu kỳ 3, Na nằm bên trái nên có bán kính lớn hơn."}, {"q": "Vì sao bán kính giảm trong một chu kỳ?", "options": ["Số lớp electron tăng", "Lực hút hạt nhân tăng", "Số proton giảm", "Số neutron giảm"], "answer": "Lực hút hạt nhân tăng", "explain": "Số lớp electron gần như không đổi nhưng điện tích hạt nhân tăng."}, {"q": "Yếu tố chính làm bán kính tăng khi đi xuống một nhóm là gì?", "options": ["Tăng số lớp electron", "Giảm proton", "Giảm electron", "Giảm neutron"], "answer": "Tăng số lớp electron", "explain": "Mỗi chu kỳ mới thêm một lớp electron."}, {"q": "Xu hướng nào đi cùng bán kính nguyên tử?", "options": ["Độ âm điện", "Tính phi kim", "Tính kim loại", "Tính acid"], "answer": "Tính kim loại", "explain": "Bán kính tăng thường đi cùng tính kim loại tăng."}, {"q": "Trong một chu kỳ, độ âm điện biến đổi thế nào từ trái sang phải?", "options": ["Tăng", "Giảm", "Không đổi", "Tăng rồi giảm"], "answer": "Tăng", "explain": "Khả năng hút electron liên kết tăng về phía phải."}, {"q": "Trong một nhóm, độ âm điện biến đổi thế nào từ trên xuống dưới?", "options": ["Tăng", "Giảm", "Không đổi", "Giảm rồi tăng"], "answer": "Giảm", "explain": "Bán kính và hiệu ứng chắn tăng làm khả năng hút electron giảm."}, {"q": "Nguyên tố có độ âm điện lớn nhất là gì?", "options": ["O", "F", "Cl", "N"], "answer": "F", "explain": "Flo có độ âm điện lớn nhất."}, {"q": "Trong chu kỳ 3, nguyên tố nào có độ âm điện lớn nhất?", "options": ["Na", "Mg", "S", "Cl"], "answer": "Cl", "explain": "Độ âm điện tăng từ trái sang phải."}, {"q": "Trong nhóm VIIA, nguyên tố nào có độ âm điện lớn hơn?", "options": ["F", "Cl", "Br", "I"], "answer": "F", "explain": "Độ âm điện tăng khi đi lên trên."}, {"q": "So sánh độ âm điện của Na và Cl.", "options": ["Na lớn hơn", "Cl lớn hơn", "Bằng nhau", "Không xác định"], "answer": "Cl lớn hơn", "explain": "Cùng chu kỳ, Cl nằm bên phải."}, {"q": "So sánh độ âm điện của O và S.", "options": ["O lớn hơn", "S lớn hơn", "Bằng nhau", "Không xác định"], "answer": "O lớn hơn", "explain": "O nằm trên S trong cùng nhóm."}, {"q": "Độ âm điện đi ngược xu hướng với đại lượng nào?", "options": ["Bán kính nguyên tử", "Tính phi kim", "Tính acid", "Khả năng hút electron"], "answer": "Bán kính nguyên tử", "explain": "R tăng thì độ âm điện thường giảm."}, {"q": "Vì sao F hút electron mạnh?", "options": ["Bán kính lớn", "Ít proton", "Bán kính nhỏ và lực hút hạt nhân hiệu dụng lớn", "Có nhiều neutron"], "answer": "Bán kính nhỏ và lực hút hạt nhân hiệu dụng lớn", "explain": "Khoảng cách nhỏ và lực hút lớn làm F hút electron mạnh."}, {"q": "Nguyên tố nào sau đây có độ âm điện nhỏ nhất?", "options": ["K", "Na", "Mg", "Cl"], "answer": "K", "explain": "K nằm thấp hơn và trái hơn."}, {"q": "Trong một chu kỳ, tính kim loại biến đổi thế nào từ trái sang phải?", "options": ["Tăng", "Giảm", "Không đổi", "Tăng rồi giảm"], "answer": "Giảm", "explain": "Khả năng nhường electron giảm về phía phải."}, {"q": "Trong một nhóm, tính kim loại biến đổi thế nào từ trên xuống dưới?", "options": ["Tăng", "Giảm", "Không đổi", "Giảm rồi tăng"], "answer": "Tăng", "explain": "Electron hóa trị xa hạt nhân hơn nên dễ nhường hơn."}, {"q": "Trong một chu kỳ, tính phi kim biến đổi thế nào từ trái sang phải?", "options": ["Tăng", "Giảm", "Không đổi", "Giảm rồi tăng"], "answer": "Tăng", "explain": "Khả năng nhận electron tăng về phía phải."}, {"q": "Trong một nhóm, tính phi kim biến đổi thế nào từ trên xuống dưới?", "options": ["Tăng", "Giảm", "Không đổi", "Tăng rồi giảm"], "answer": "Giảm", "explain": "Đi xuống, bán kính tăng nên hút electron kém hơn."}, {"q": "Trong chu kỳ 3, nguyên tố nào có tính kim loại mạnh nhất?", "options": ["Na", "Mg", "Al", "Cl"], "answer": "Na", "explain": "Na nằm ngoài cùng bên trái."}, {"q": "Trong chu kỳ 3, nguyên tố nào có tính phi kim mạnh nhất trong các lựa chọn?", "options": ["Na", "Al", "S", "Cl"], "answer": "Cl", "explain": "Cl nằm xa về phía phải."}, {"q": "Trong nhóm IA, nguyên tố nào có tính kim loại mạnh hơn?", "options": ["Li", "Na", "K", "H"], "answer": "K", "explain": "Đi xuống nhóm IA, tính kim loại tăng."}, {"q": "Trong nhóm VIIA, nguyên tố nào có tính phi kim mạnh nhất?", "options": ["F", "Cl", "Br", "I"], "answer": "F", "explain": "Đi lên nhóm, tính phi kim tăng."}, {"q": "Tính kim loại đi cùng xu hướng với đại lượng nào?", "options": ["Độ âm điện", "Tính acid", "Bán kính nguyên tử", "Tính phi kim"], "answer": "Bán kính nguyên tử", "explain": "R tăng thì electron ngoài cùng dễ mất hơn."}, {"q": "Tính phi kim đi cùng xu hướng với đại lượng nào?", "options": ["Bán kính", "Độ âm điện", "Tính base", "Số lớp electron"], "answer": "Độ âm điện", "explain": "Phi kim mạnh thường hút electron mạnh."}, {"q": "Trong chu kỳ 3, tính base của oxide biến đổi thế nào từ trái sang phải?", "options": ["Tăng", "Giảm", "Không đổi", "Giảm rồi tăng"], "answer": "Giảm", "explain": "Oxide chuyển dần từ base sang lưỡng tính rồi acid."}, {"q": "Trong chu kỳ 3, tính acid của oxide biến đổi thế nào từ trái sang phải?", "options": ["Tăng", "Giảm", "Không đổi", "Tăng rồi giảm"], "answer": "Tăng", "explain": "Tính phi kim tăng nên oxide có tính acid tăng."}, {"q": "Oxide nào có tính base mạnh nhất trong dãy chu kỳ 3?", "options": ["Na₂O", "MgO", "Al₂O₃", "SiO₂"], "answer": "Na₂O", "explain": "Na₂O là oxide của kim loại kiềm."}, {"q": "Oxide nào có tính lưỡng tính?", "options": ["Na₂O", "MgO", "Al₂O₃", "SO₃"], "answer": "Al₂O₃", "explain": "Al₂O₃ phản ứng được với cả acid và base."}, {"q": "Hydroxide nào có tính lưỡng tính?", "options": ["NaOH", "Mg(OH)₂", "Al(OH)₃", "H₂SO₄"], "answer": "Al(OH)₃", "explain": "Al(OH)₃ là hydroxide lưỡng tính."}, {"q": "Oxide nào có tính acid mạnh nhất trong dãy?", "options": ["SiO₂", "P₂O₅", "SO₃", "Cl₂O₇"], "answer": "Cl₂O₇", "explain": "Cl₂O₇ là anhydride của HClO₄."}, {"q": "Trong cùng một nhóm kim loại, đi xuống dưới thì tính base của hydroxide thường thế nào?", "options": ["Tăng", "Giảm", "Không đổi", "Không có quy luật"], "answer": "Tăng", "explain": "Tính kim loại tăng nên hydroxide thường base mạnh hơn."}, {"q": "NaOH và Mg(OH)₂, chất nào có tính base mạnh hơn trong xu hướng chu kỳ 3?", "options": ["NaOH", "Mg(OH)₂", "Bằng nhau", "Không xác định"], "answer": "NaOH", "explain": "Từ trái sang phải, tính base giảm."}, {"q": "Từ Al₂O₃ sang SiO₂, tính chất chuyển biến thế nào?", "options": ["Từ base sang base", "Từ lưỡng tính sang acid", "Từ acid sang base", "Không đổi"], "answer": "Từ lưỡng tính sang acid", "explain": "Al₂O₃ lưỡng tính, SiO₂ là oxide acid."}, {"q": "Xu hướng nào đi cùng tính acid của oxide trong một chu kỳ?", "options": ["Tính kim loại tăng", "Bán kính tăng", "Tính phi kim tăng", "Tính base tăng"], "answer": "Tính phi kim tăng", "explain": "Phi kim càng mạnh thì oxide tương ứng càng có tính acid."}, {"q": "Nguyên tố X nằm bên phải Y trong cùng một chu kỳ. Kết luận nào hợp lý nhất?", "options": ["X có bán kính lớn hơn Y", "X có độ âm điện lớn hơn Y", "X có tính kim loại mạnh hơn Y", "X có tính base oxide mạnh hơn Y"], "answer": "X có độ âm điện lớn hơn Y", "explain": "Trong cùng chu kỳ, đi sang phải: R giảm, độ âm điện và tính phi kim tăng."}, {"q": "Nguyên tố A nằm dưới B trong cùng một nhóm kim loại. Kết luận nào đúng?", "options": ["A có bán kính nhỏ hơn B", "A có độ âm điện lớn hơn B", "A có tính kim loại mạnh hơn B", "A có tính phi kim mạnh hơn B"], "answer": "A có tính kim loại mạnh hơn B", "explain": "Đi xuống nhóm: R tăng, độ âm điện giảm, tính kim loại tăng."}, {"q": "Trong dãy Na, Mg, Al, Si, nguyên tố nào có oxide lưỡng tính?", "options": ["Na", "Mg", "Al", "Si"], "answer": "Al", "explain": "Al tạo Al₂O₃ lưỡng tính."}, {"q": "Trong dãy Na₂O, MgO, Al₂O₃, SiO₂, chất nào đánh dấu điểm chuyển từ base sang acid?", "options": ["Na₂O", "MgO", "Al₂O₃", "SiO₂"], "answer": "Al₂O₃", "explain": "Al₂O₃ là trung gian lưỡng tính."}, {"q": "Nếu R tăng thì đại lượng nào thường giảm?", "options": ["Tính kim loại", "Tính base", "Độ âm điện", "Khả năng nhường electron"], "answer": "Độ âm điện", "explain": "R tăng làm lực hút electron liên kết yếu đi."}, {"q": "Nếu độ âm điện tăng thì xu hướng nào thường tăng theo?", "options": ["Tính kim loại", "Tính base", "Tính phi kim", "Bán kính"], "answer": "Tính phi kim", "explain": "Độ âm điện và tính phi kim cùng tăng."}, {"q": "Trong chu kỳ 3, chất nào có hydroxide mang tính acid mạnh hơn?", "options": ["NaOH", "Mg(OH)₂", "Al(OH)₃", "H₂SO₄"], "answer": "H₂SO₄", "explain": "Về phía phải, tính acid tăng."}, {"q": "Tại sao Na dễ nhường electron hơn Cl?", "options": ["Na có bán kính nhỏ hơn", "Na có độ âm điện lớn hơn", "Na có bán kính lớn hơn và độ âm điện nhỏ hơn", "Cl có ít proton hơn"], "answer": "Na có bán kính lớn hơn và độ âm điện nhỏ hơn", "explain": "Na giữ electron ngoài cùng kém chặt hơn."}, {"q": "Tại sao Cl có tính phi kim mạnh hơn S?", "options": ["Cl nằm bên trái S", "Cl nằm dưới S", "Cl nằm bên phải S trong cùng chu kỳ", "Cl có ít proton hơn S"], "answer": "Cl nằm bên phải S trong cùng chu kỳ", "explain": "Trong chu kỳ, đi sang phải tính phi kim tăng."}, {"q": "Cặp xu hướng nào đều tăng khi đi từ trái sang phải trong một chu kỳ?", "options": ["Bán kính và tính kim loại", "Độ âm điện và tính phi kim", "Tính base và bán kính", "Tính kim loại và tính base"], "answer": "Độ âm điện và tính phi kim", "explain": "Độ âm điện, tính phi kim và tính acid tăng về phía phải."}];
+
+function createTopicQuiz(cfg) {
+  let index = Number(localStorage.getItem(cfg.key+"Index") || 0);
+  let score = Number(localStorage.getItem(cfg.key+"Score") || 0);
+  let streak = Number(localStorage.getItem(cfg.key+"Streak") || 0);
+  let answered = false;
+
+  function shuffleOptions(options, seed) {
+    return [...options].sort((a,b)=>{
+      const av = [...a].reduce((s,c)=>s+c.charCodeAt(0),0);
+      const bv = [...b].reduce((s,c)=>s+c.charCodeAt(0),0);
+      return ((av+seed*17)%97)-((bv+seed*17)%97);
+    });
+  }
+
+  function render() {
+    if(index >= cfg.questions.length) {
+      document.querySelector(cfg.qSel).textContent = `Hoàn thành 50 câu. Em đúng ${score}/50.`;
+      document.querySelector(cfg.optsSel).innerHTML = "";
+      const fb = document.querySelector(cfg.fbSel);
+      fb.className = "topic-feedback good";
+      fb.innerHTML = score >= 40
+        ? "<b>Rất tốt.</b> Em đã hình thành phản xạ khá chắc."
+        : "<b>Chưa đạt 40/50.</b> Hãy ôn lại phần giải thích của các câu sai rồi làm lại.";
+      document.querySelector(cfg.nextSel).style.display = "none";
+      document.querySelector(cfg.numSel).textContent = "50/50";
+      document.querySelector(cfg.barSel).style.width = "100%";
+      return;
+    }
+
+    answered = false;
+    const q = cfg.questions[index];
+    document.querySelector(cfg.numSel).textContent = `${index+1}/50`;
+    document.querySelector(cfg.scoreSel).textContent = score;
+    document.querySelector(cfg.streakSel).textContent = streak;
+    document.querySelector(cfg.barSel).style.width = `${(index+1)*2}%`;
+    document.querySelector(cfg.qSel).textContent = q.q;
+    document.querySelector(cfg.fbSel).className = "topic-feedback";
+    document.querySelector(cfg.fbSel).innerHTML = "";
+    document.querySelector(cfg.nextSel).style.display = "none";
+
+    const wrap = document.querySelector(cfg.optsSel);
+    wrap.innerHTML = "";
+    shuffleOptions(q.options, index+1).forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "topic-option";
+      b.textContent = opt;
+      b.onclick = () => answer(b, opt, q);
+      wrap.appendChild(b);
+    });
+  }
+
+  function answer(btn, opt, q) {
+    if(answered) return;
+    answered = true;
+    const good = opt === q.answer;
+    if(good) { score++; streak++; } else { streak = 0; }
+    document.querySelectorAll(cfg.optsSel+" .topic-option").forEach(b=>{
+      if(b.textContent === q.answer) b.classList.add("correct");
+    });
+    if(!good) btn.classList.add("wrong");
+
+    document.querySelector(cfg.scoreSel).textContent = score;
+    document.querySelector(cfg.streakSel).textContent = streak;
+    const fb = document.querySelector(cfg.fbSel);
+    fb.className = "topic-feedback " + (good ? "good" : "bad");
+    fb.innerHTML = good
+      ? `<b>Đúng.</b> ${q.explain}`
+      : `<b>Chưa đúng.</b> ${q.explain}`;
+    document.querySelector(cfg.nextSel).style.display = "inline-block";
+
+    localStorage.setItem(cfg.key+"Score", score);
+    localStorage.setItem(cfg.key+"Streak", streak);
+  }
+
+  document.querySelector(cfg.nextSel).onclick = () => {
+    index++;
+    localStorage.setItem(cfg.key+"Index", index);
+    render();
+  };
+  document.querySelector(cfg.resetSel).onclick = () => {
+    index = 0; score = 0; streak = 0;
+    localStorage.removeItem(cfg.key+"Index");
+    localStorage.removeItem(cfg.key+"Score");
+    localStorage.removeItem(cfg.key+"Streak");
+    render();
+  };
+  render();
+}
+
+createTopicQuiz({
+  key:"memoryThinking",
+  questions:memoryThinkingQuestions,
+  qSel:"#mqQuestion", optsSel:"#mqOptions", fbSel:"#mqFeedback",
+  nextSel:"#mqNext", resetSel:"#mqReset", numSel:"#mqNum",
+  scoreSel:"#mqScore", streakSel:"#mqStreak", barSel:"#mqBar"
+});
+
+createTopicQuiz({
+  key:"trendThinking",
+  questions:trendThinkingQuestions,
+  qSel:"#tqQuestion", optsSel:"#tqOptions", fbSel:"#tqFeedback",
+  nextSel:"#tqNext", resetSel:"#tqReset", numSel:"#tqNum",
+  scoreSel:"#tqScore", streakSel:"#tqStreak", barSel:"#tqBar"
+});
+</script>
+
+
+<script>
+const balancingQuestions = [{"equation": "C1H4 + O2 -> CO2 + H2O", "coeffs": [1, 2, 1, 2], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 1CO2; H: 2H2O; tổng O bên phải là 4, nên O2 có hệ số 2."}, {"equation": "C2H6 + O2 -> CO2 + H2O", "coeffs": [2, 7, 4, 6], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 4CO2; H: 6H2O; tổng O bên phải là 14, nên O2 có hệ số 7."}, {"equation": "C3H8 + O2 -> CO2 + H2O", "coeffs": [1, 5, 3, 4], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 3CO2; H: 4H2O; tổng O bên phải là 10, nên O2 có hệ số 5."}, {"equation": "C4H10 + O2 -> CO2 + H2O", "coeffs": [2, 13, 8, 10], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 8CO2; H: 10H2O; tổng O bên phải là 26, nên O2 có hệ số 13."}, {"equation": "C5H12 + O2 -> CO2 + H2O", "coeffs": [1, 8, 5, 6], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 5CO2; H: 6H2O; tổng O bên phải là 16, nên O2 có hệ số 8."}, {"equation": "C6H14 + O2 -> CO2 + H2O", "coeffs": [2, 19, 12, 14], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 12CO2; H: 14H2O; tổng O bên phải là 38, nên O2 có hệ số 19."}, {"equation": "C7H16 + O2 -> CO2 + H2O", "coeffs": [1, 11, 7, 8], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 7CO2; H: 8H2O; tổng O bên phải là 22, nên O2 có hệ số 11."}, {"equation": "C8H18 + O2 -> CO2 + H2O", "coeffs": [2, 25, 16, 18], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 16CO2; H: 18H2O; tổng O bên phải là 50, nên O2 có hệ số 25."}, {"equation": "C9H20 + O2 -> CO2 + H2O", "coeffs": [1, 14, 9, 10], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 9CO2; H: 10H2O; tổng O bên phải là 28, nên O2 có hệ số 14."}, {"equation": "C10H22 + O2 -> CO2 + H2O", "coeffs": [2, 31, 20, 22], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 20CO2; H: 22H2O; tổng O bên phải là 62, nên O2 có hệ số 31."}, {"equation": "C2H4 + O2 -> CO2 + H2O", "coeffs": [1, 3, 2, 2], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 2CO2; H: 2H2O; tổng O bên phải là 6, nên O2 có hệ số 3."}, {"equation": "C3H6 + O2 -> CO2 + H2O", "coeffs": [2, 9, 6, 6], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 6CO2; H: 6H2O; tổng O bên phải là 18, nên O2 có hệ số 9."}, {"equation": "C4H8 + O2 -> CO2 + H2O", "coeffs": [1, 6, 4, 4], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 4CO2; H: 4H2O; tổng O bên phải là 12, nên O2 có hệ số 6."}, {"equation": "C5H10 + O2 -> CO2 + H2O", "coeffs": [2, 15, 10, 10], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 10CO2; H: 10H2O; tổng O bên phải là 30, nên O2 có hệ số 15."}, {"equation": "C6H12 + O2 -> CO2 + H2O", "coeffs": [1, 9, 6, 6], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 6CO2; H: 6H2O; tổng O bên phải là 18, nên O2 có hệ số 9."}, {"equation": "C7H14 + O2 -> CO2 + H2O", "coeffs": [2, 21, 14, 14], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 14CO2; H: 14H2O; tổng O bên phải là 42, nên O2 có hệ số 21."}, {"equation": "C8H16 + O2 -> CO2 + H2O", "coeffs": [1, 12, 8, 8], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 8CO2; H: 8H2O; tổng O bên phải là 24, nên O2 có hệ số 12."}, {"equation": "C9H18 + O2 -> CO2 + H2O", "coeffs": [2, 27, 18, 18], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 18CO2; H: 18H2O; tổng O bên phải là 54, nên O2 có hệ số 27."}, {"equation": "C2H2 + O2 -> CO2 + H2O", "coeffs": [2, 5, 4, 2], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 4CO2; H: 2H2O; tổng O bên phải là 10, nên O2 có hệ số 5."}, {"equation": "C3H4 + O2 -> CO2 + H2O", "coeffs": [1, 4, 3, 2], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 3CO2; H: 2H2O; tổng O bên phải là 8, nên O2 có hệ số 4."}, {"equation": "C4H6 + O2 -> CO2 + H2O", "coeffs": [2, 11, 8, 6], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 8CO2; H: 6H2O; tổng O bên phải là 22, nên O2 có hệ số 11."}, {"equation": "C5H8 + O2 -> CO2 + H2O", "coeffs": [1, 7, 5, 4], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 5CO2; H: 4H2O; tổng O bên phải là 14, nên O2 có hệ số 7."}, {"equation": "C6H10 + O2 -> CO2 + H2O", "coeffs": [2, 17, 12, 10], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 12CO2; H: 10H2O; tổng O bên phải là 34, nên O2 có hệ số 17."}, {"equation": "C7H12 + O2 -> CO2 + H2O", "coeffs": [1, 10, 7, 6], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 1. Khi đó C: 7CO2; H: 6H2O; tổng O bên phải là 20, nên O2 có hệ số 10."}, {"equation": "C8H14 + O2 -> CO2 + H2O", "coeffs": [2, 23, 16, 14], "category": "Cháy hydrocarbon", "level": "Khá", "hint": "Cân bằng C trước, H sau, O cuối cùng.", "explain": "Đặt hệ số hydrocarbon là 2. Khi đó C: 16CO2; H: 14H2O; tổng O bên phải là 46, nên O2 có hệ số 23."}, {"equation": "CH3OH + O2 -> CO2 + H2O", "coeffs": [2, 3, 2, 4], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 6; suy ra hệ số O2 bằng 3."}, {"equation": "C2H5OH + O2 -> CO2 + H2O", "coeffs": [1, 3, 2, 3], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 6; suy ra hệ số O2 bằng 3."}, {"equation": "C3H7OH + O2 -> CO2 + H2O", "coeffs": [2, 9, 6, 8], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 18; suy ra hệ số O2 bằng 9."}, {"equation": "C4H9OH + O2 -> CO2 + H2O", "coeffs": [1, 6, 4, 5], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 12; suy ra hệ số O2 bằng 6."}, {"equation": "CH3CHO + O2 -> CO2 + H2O", "coeffs": [2, 5, 4, 4], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 10; suy ra hệ số O2 bằng 5."}, {"equation": "CH3COOH + O2 -> CO2 + H2O", "coeffs": [1, 2, 2, 2], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 4; suy ra hệ số O2 bằng 2."}, {"equation": "C2H4O2 + O2 -> CO2 + H2O", "coeffs": [1, 2, 2, 2], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 4; suy ra hệ số O2 bằng 2."}, {"equation": "C3H6O + O2 -> CO2 + H2O", "coeffs": [1, 4, 3, 3], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 8; suy ra hệ số O2 bằng 4."}, {"equation": "C6H12O6 + O2 -> CO2 + H2O", "coeffs": [1, 6, 6, 6], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 12; suy ra hệ số O2 bằng 6."}, {"equation": "C2H4O + O2 -> CO2 + H2O", "coeffs": [2, 5, 4, 4], "category": "Cháy hợp chất hữu cơ", "level": "Khá", "hint": "Tính tổng O ở sản phẩm rồi trừ số O đã có trong chất hữu cơ.", "explain": "Sau khi cân bằng C và H, số nguyên tử O còn thiếu do O2 cung cấp là 10; suy ra hệ số O2 bằng 5."}, {"equation": "Al + HCl -> AlCl3 + H2", "coeffs": [2, 6, 2, 3], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Mg + HCl -> MgCl2 + H2", "coeffs": [1, 2, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Fe + HCl -> FeCl2 + H2", "coeffs": [1, 2, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Zn + HCl -> ZnCl2 + H2", "coeffs": [1, 2, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Ca + HCl -> CaCl2 + H2", "coeffs": [1, 2, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "K + H2O -> KOH + H2", "coeffs": [2, 2, 2, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Na + H2O -> NaOH + H2", "coeffs": [2, 2, 2, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Ca + H2O -> Ca(OH)2 + H2", "coeffs": [1, 2, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Al + H2SO4 -> Al2(SO4)3 + H2", "coeffs": [2, 3, 1, 3], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Mg + H2SO4 -> MgSO4 + H2", "coeffs": [1, 1, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Zn + H2SO4 -> ZnSO4 + H2", "coeffs": [1, 1, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Fe + H2SO4 -> FeSO4 + H2", "coeffs": [1, 1, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Ba + H2O -> Ba(OH)2 + H2", "coeffs": [1, 2, 1, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Li + H2O -> LiOH + H2", "coeffs": [2, 2, 2, 1], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "Al + CuSO4 -> Al2(SO4)3 + Cu", "coeffs": [2, 3, 1, 3], "category": "Kim loại – acid / thế", "level": "Khá", "hint": "Giữ nguyên nhóm nguyên tử nhiều nguyên tử nếu chúng xuất hiện nguyên vẹn ở hai vế.", "explain": "Cân bằng kim loại trước; sau đó cân bằng gốc acid hoặc nhóm OH; cuối cùng cân bằng H."}, {"equation": "N2 + H2 -> NH3", "coeffs": [1, 3, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "H2 + O2 -> H2O", "coeffs": [2, 1, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "SO2 + O2 -> SO3", "coeffs": [2, 1, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "P + O2 -> P2O5", "coeffs": [4, 5, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Fe + O2 -> Fe3O4", "coeffs": [3, 2, 1], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Al + O2 -> Al2O3", "coeffs": [4, 3, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Cu + O2 -> CuO", "coeffs": [2, 1, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Mg + O2 -> MgO", "coeffs": [2, 1, 2], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "KClO3 -> KCl + O2", "coeffs": [2, 2, 3], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "KMnO4 -> K2MnO4 + MnO2 + O2", "coeffs": [2, 1, 1, 1], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "CaCO3 -> CaO + CO2", "coeffs": [1, 1, 1], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "NaHCO3 -> Na2CO3 + CO2 + H2O", "coeffs": [2, 1, 1, 1], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "H2O2 -> H2O + O2", "coeffs": [2, 2, 1], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "HgO -> Hg + O2", "coeffs": [2, 2, 1], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "NH4NO3 -> N2O + H2O", "coeffs": [1, 1, 2], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Fe(OH)3 -> Fe2O3 + H2O", "coeffs": [2, 1, 3], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Cu(OH)2 -> CuO + H2O", "coeffs": [1, 1, 1], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Al(OH)3 -> Al2O3 + H2O", "coeffs": [2, 1, 3], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "NH4NO2 -> N2 + H2O", "coeffs": [1, 1, 2], "category": "Phân hủy", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "Ca(OH)2 + CO2 -> CaCO3 + H2O", "coeffs": [1, 1, 1, 1], "category": "Tổng hợp", "level": "Khá", "hint": "Ưu tiên cân bằng nguyên tố xuất hiện trong ít chất nhất.", "explain": "Chọn một chất phức tạp làm mốc, cân bằng các nguyên tố đặc trưng trước rồi mới xử lý O và H."}, {"equation": "AgNO3 + NaCl -> AgCl + NaNO3", "coeffs": [1, 1, 1, 1], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "BaCl2 + Na2SO4 -> BaSO4 + NaCl", "coeffs": [1, 1, 1, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "CaCl2 + Na2CO3 -> CaCO3 + NaCl", "coeffs": [1, 1, 1, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "FeCl3 + NaOH -> Fe(OH)3 + NaCl", "coeffs": [1, 3, 1, 3], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "CuSO4 + NaOH -> Cu(OH)2 + Na2SO4", "coeffs": [1, 2, 1, 1], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "AlCl3 + NaOH -> Al(OH)3 + NaCl", "coeffs": [1, 3, 1, 3], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "H2SO4 + NaOH -> Na2SO4 + H2O", "coeffs": [1, 2, 1, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "H3PO4 + KOH -> K3PO4 + H2O", "coeffs": [1, 3, 1, 3], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "HCl + Ca(OH)2 -> CaCl2 + H2O", "coeffs": [2, 1, 1, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "HNO3 + Mg(OH)2 -> Mg(NO3)2 + H2O", "coeffs": [2, 1, 1, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "Na2CO3 + HCl -> NaCl + CO2 + H2O", "coeffs": [1, 2, 2, 1, 1], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "NaHCO3 + HCl -> NaCl + CO2 + H2O", "coeffs": [1, 1, 1, 1, 1], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "Fe2(SO4)3 + KOH -> Fe(OH)3 + K2SO4", "coeffs": [1, 6, 2, 3], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "Al2(SO4)3 + BaCl2 -> BaSO4 + AlCl3", "coeffs": [1, 3, 3, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "NH4Cl + Ca(OH)2 -> CaCl2 + NH3 + H2O", "coeffs": [2, 1, 1, 2, 2], "category": "Trao đổi / trung hòa", "level": "Khá", "hint": "Có thể xem NO3, SO4, CO3, OH như một nhóm nếu nhóm đó không bị phá vỡ.", "explain": "Cân bằng các ion đa nguyên tử trước, sau đó cân bằng H và O; cuối cùng rút gọn hệ số nếu cần."}, {"equation": "Fe2O3 + CO -> Fe + CO2", "coeffs": [1, 3, 2, 3], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "CuO + H2 -> Cu + H2O", "coeffs": [1, 1, 1, 1], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "MnO2 + HCl -> MnCl2 + Cl2 + H2O", "coeffs": [1, 4, 1, 1, 2], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O", "coeffs": [2, 16, 2, 2, 5, 8], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "K2Cr2O7 + HCl -> KCl + CrCl3 + Cl2 + H2O", "coeffs": [1, 14, 2, 2, 3, 7], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "FeS2 + O2 -> Fe2O3 + SO2", "coeffs": [4, 11, 2, 8], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "NH3 + O2 -> NO + H2O", "coeffs": [4, 5, 4, 6], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "NO + O2 -> NO2", "coeffs": [2, 1, 2], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "H2S + O2 -> SO2 + H2O", "coeffs": [2, 3, 2, 2], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "Cl2 + KOH -> KCl + KClO + H2O", "coeffs": [1, 2, 1, 1, 1], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "Cl2 + KOH -> KCl + KClO3 + H2O", "coeffs": [3, 6, 5, 1, 3], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "P + HNO3 + H2O -> H3PO4 + NO", "coeffs": [3, 5, 2, 3, 5], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "Cu + HNO3 -> Cu(NO3)2 + NO2 + H2O", "coeffs": [1, 4, 1, 2, 2], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "Cu + HNO3 -> Cu(NO3)2 + NO + H2O", "coeffs": [3, 8, 3, 2, 4], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}, {"equation": "Zn + HNO3 -> Zn(NO3)2 + NH4NO3 + H2O", "coeffs": [4, 10, 4, 1, 3], "category": "Oxi hóa – khử", "level": "Giỏi", "hint": "Xác định nguyên tố đổi số oxi hóa; cân bằng electron nhường và nhận trước.", "explain": "Sau khi cân bằng quá trình oxi hóa và khử, cân bằng các nguyên tố còn lại; H và O thường được xử lý cuối cùng."}];
+
+function chemHTML(s) {
+  return s.replace(/([A-Za-z\)])(\d+)/g, '$1<sub>$2</sub>')
+          .replace(/->/g, '→');
+}
+
+let bqIndex = Number(localStorage.getItem("bqIndex") || 0);
+let bqScore = Number(localStorage.getItem("bqScore") || 0);
+let bqStreak = Number(localStorage.getItem("bqStreak") || 0);
+let bqDone = new Set(JSON.parse(localStorage.getItem("bqDone") || "[]"));
+let bqFiltered = balancingQuestions.map((_,i)=>i);
+let bqAnsweredCorrect = false;
+
+function renderBalance() {
+  if(!bqFiltered.length) return;
+  bqIndex = Math.max(0, Math.min(bqIndex, bqFiltered.length-1));
+  const real = bqFiltered[bqIndex];
+  const q = balancingQuestions[real];
+  bqAnsweredCorrect = false;
+
+  $("#bqNum").textContent = `${real+1}/100`;
+  $("#bqScore").textContent = bqScore;
+  $("#bqStreak").textContent = bqStreak;
+  $("#bqLevel").textContent = q.level;
+  $("#bqBar").style.width = `${real+1}%`;
+  $("#bqEquation").innerHTML = chemHTML(q.equation);
+  $("#bqHint").style.display = "none";
+  $("#bqHint").textContent = q.hint;
+  $("#bqFeedback").className = "balance-feedback";
+  $("#bqFeedback").innerHTML = "";
+
+  const wrap = $("#bqInputs");
+  wrap.innerHTML = "";
+  q.coeffs.forEach((_,i)=>{
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.min = "1";
+    inp.step = "1";
+    inp.placeholder = `hệ số ${i+1}`;
+    inp.addEventListener("keydown", e=>{ if(e.key==="Enter") checkBalance(); });
+    wrap.appendChild(inp);
+  });
+  localStorage.setItem("bqIndex", bqIndex);
+}
+
+function sameRatio(user, ans) {
+  if(user.length !== ans.length || user.some(x=>!Number.isInteger(x)||x<=0)) return false;
+  const ratio = user[0]/ans[0];
+  return user.every((x,i)=>Math.abs(x/ans[i]-ratio)<1e-9);
+}
+
+function checkBalance() {
+  const real = bqFiltered[bqIndex];
+  const q = balancingQuestions[real];
+  const inputs = [...$("#bqInputs").querySelectorAll("input")];
+  const user = inputs.map(x=>Number(x.value));
+  const fb = $("#bqFeedback");
+
+  if(user.some(x=>!x || x<1 || !Number.isInteger(x))) {
+    fb.className = "balance-feedback bad";
+    fb.innerHTML = "<b>Chưa đủ dữ kiện.</b> Hãy nhập tất cả hệ số nguyên dương.";
+    return;
+  }
+
+  const good = sameRatio(user, q.coeffs);
+  inputs.forEach((inp,i)=>{
+    inp.style.borderColor = good || user[i]===q.coeffs[i] ? "#52d4a5" : "#ff8ca0";
+  });
+
+  if(good) {
+    if(!bqAnsweredCorrect) {
+      bqScore++;
+      bqStreak++;
+      bqDone.add(real);
+      bqAnsweredCorrect = true;
+    }
+    fb.className = "balance-feedback good";
+    fb.innerHTML = `<b>Đúng.</b> Bộ hệ số tối giản: <b>${q.coeffs.join(" : ")}</b>.<br>${q.explain}`;
+  } else {
+    bqStreak = 0;
+    fb.className = "balance-feedback bad";
+    fb.innerHTML = `<b>Chưa cân bằng.</b> Hãy kiểm tra lại từng nguyên tố. Gợi ý: ${q.hint}`;
+  }
+
+  $("#bqScore").textContent = bqScore;
+  $("#bqStreak").textContent = bqStreak;
+  localStorage.setItem("bqScore", bqScore);
+  localStorage.setItem("bqStreak", bqStreak);
+  localStorage.setItem("bqDone", JSON.stringify([...bqDone]));
+}
+
+function rebuildBalanceFilter() {
+  const cat = $("#bqCategory").value;
+  bqFiltered = balancingQuestions
+    .map((q,i)=>({q,i}))
+    .filter(x=>cat==="all" || x.q.category===cat)
+    .map(x=>x.i);
+  bqIndex = 0;
+  renderBalance();
+}
+
+$("#bqCheck").onclick = checkBalance;
+$("#bqHintBtn").onclick = () => {
+  $("#bqHint").style.display = "block";
+};
+$("#bqNext").onclick = () => {
+  bqIndex = (bqIndex+1)%bqFiltered.length;
+  renderBalance();
+};
+$("#bqPrev").onclick = () => {
+  bqIndex = (bqIndex-1+bqFiltered.length)%bqFiltered.length;
+  renderBalance();
+};
+$("#bqRandom").onclick = () => {
+  bqIndex = Math.floor(Math.random()*bqFiltered.length);
+  renderBalance();
+};
+$("#bqCategory").onchange = rebuildBalanceFilter;
+$("#bqReset").onclick = () => {
+  bqIndex=0; bqScore=0; bqStreak=0; bqDone=new Set();
+  ["bqIndex","bqScore","bqStreak","bqDone"].forEach(k=>localStorage.removeItem(k));
+  renderBalance();
+};
+
+renderBalance();
+</script>
+
+</body></html>
